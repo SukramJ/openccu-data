@@ -1,3 +1,12 @@
+# Version 2026.12.0 (2026-12-13)
+
+## What's Changed
+
+### Changed
+
+- The package data is unchanged. The tests also run on Python 3.15, and the development tooling moves to ruff
+  0.17.7 (the pre-commit hook now runs the same ruff as the test requirements).
+
 # Version 2026.9.1 (2026-09-29)
 
 ## What's Changed
