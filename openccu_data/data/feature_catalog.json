@@ -914,13 +914,13 @@
       },
       "support": {
         "ccu/direct": {
-          "status": "supported"
+          "status": "unsupported"
         },
         "openccu/direct": {
-          "status": "supported"
+          "status": "unsupported"
         },
         "openccu_ha_app/direct": {
-          "status": "supported"
+          "status": "unsupported"
         },
         "ccu_jack/direct": {
           "status": "unsupported"
