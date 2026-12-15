@@ -48,6 +48,11 @@ contain hand-curated translation overrides authored by the openccu-data
 maintainers and are released under the MIT License together with the rest of
 the code.
 
+The same holds for the curated documents `openccu_data/data/device_semantics.json`
+and `openccu_data/data/feature_catalog.json`: they are not derived from
+OpenCCU-Base or OpenCCU, are authored by the openccu-data maintainers and are
+released under the MIT License.
+
 ## Trademarks
 
 "Homematic" and "HomematicIP" are trademarks of eQ-3 AG. This project is not
