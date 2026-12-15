@@ -94,6 +94,11 @@ go-openccu-data regenerates and exposes `FeatureCatalog()`.
 - SPA page "Features" (next to About/Diagnostics), reusing
   `lib/features.ts`, comparison columns per d3.
 - Check/fix `get_backend_info.fn` `(!sProduct == "debmatic")`.
+- `ccuFeatures` (`south_ccu_hub.go`): `hub.system_update` and
+  `hub.system_update.install` are OpenCCU-only (`/bin/checkFirmwareUpdate.sh`
+  ships only in the OpenCCU overlay); `install` also absent on the HA app
+  (`IsHaApp`, Supervisor-managed). Today loom marks both available on every
+  CCU; the catalog (fixed 2026-12-15) leads.
 
 **P2 — aiohomematic.**
 
