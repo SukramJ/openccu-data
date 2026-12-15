@@ -1,3 +1,21 @@
+# Version 2026.12.1 (unreleased)
+
+## What's Changed
+
+### Added
+
+- **Feature catalog.** New curated document `data/feature_catalog.json` with the
+  `feature_catalog` accessor module: one entry per backend feature — the
+  openccu-loom feature keys verbatim plus catalog-only keys (pushed system
+  variable values, persisted change time, pushed device values, direct links,
+  parameter sets, week schedules, the loom daemon features) — with en/de names,
+  the default delivery (push / poll / hybrid / on demand) and one support cell
+  per system variant (CCU, OpenCCU, OpenCCU HA app, OpenCCU Lite, CCU-Jack,
+  Homegear) and access path (direct, via openccu-loom). A conditional cell names
+  what it requires: a token scope, an add-on, a backend capability or a
+  configuration switch. Features of OpenCCU nightly builds are a capability
+  requirement, never a version. The loader validates the document on load.
+
 # Version 2026.12.0 (2026-12-13)
 
 ## What's Changed
