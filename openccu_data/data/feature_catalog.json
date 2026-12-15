@@ -407,7 +407,7 @@
           "status": "unsupported"
         },
         "ccu/loom": {
-          "status": "supported"
+          "status": "unsupported"
         },
         "openccu/loom": {
           "status": "supported"
@@ -452,13 +452,13 @@
           "status": "unsupported"
         },
         "ccu/loom": {
-          "status": "supported"
+          "status": "unsupported"
         },
         "openccu/loom": {
           "status": "supported"
         },
         "openccu_ha_app/loom": {
-          "status": "supported"
+          "status": "unsupported"
         },
         "openccu_lite/loom": {
           "status": "conditional",
