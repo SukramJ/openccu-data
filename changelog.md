@@ -1,4 +1,4 @@
-# Version 2026.12.1 (unreleased)
+# Version 2026.12.1 (2026-12-16)
 
 ## What's Changed
 
