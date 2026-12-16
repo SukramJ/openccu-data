@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SukramJ/openccu-data/openccu_data/data/schemas/diagnosis_fixture.schema.json",
+  "title": "CCU diagnosis fixture",
+  "description": "One file under diagnosis_fixtures/<kind>/: a normalised signal record and the diagnosis every producer must derive from it (openccu-loom ADR 0098 point 5). Every signal is required, so a fixture never leaves a value to a producer's default. A fixture whose expect is null for both fields states that the record raises no diagnosis.",
+  "type": "object",
+  "required": ["name", "signals", "expect"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "signals": { "$ref": "#/$defs/ccu_reachability_signals" },
+    "expect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["code", "responsibility"],
+          "properties": {
+            "code": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+            "responsibility": { "enum": ["user", "environment", "ccu", "device", "loom", "open", "none"] }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["code", "responsibility"],
+          "properties": { "code": { "type": "null" }, "responsibility": { "type": "null" } },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ccu_reachability_signals": {
+      "description": "Signal record v1 of kind ccu-reachability.",
+      "type": "object",
+      "required": [
+        "failure_reason",
+        "rega_marker",
+        "init",
+        "pong_missed",
+        "listener_bound",
+        "advertised_host",
+        "ccu_error",
+        "stop"
+      ],
+      "properties": {
+        "failure_reason": {
+          "description": "Reason of the last failed call, classified from the error chain; 'none' when the last call succeeded. 'timeout' wins over 'network' when an error is both.",
+          "enum": ["none", "auth", "timeout", "network", "circuit_breaker", "internal", "exhausted", "unknown"]
+        },
+        "rega_marker": {
+          "description": "Outcome of the boot-marker probe GET /ise/checkrega.cgi: 'serving' = answered OK, 'not_serving' = answered something else, 'no_answer' = transport error or unexpected status, 'unsupported' = 401/403/404; null = not probed.",
+          "oneOf": [{ "type": "null" }, { "enum": ["serving", "not_serving", "no_answer", "unsupported"] }]
+        },
+        "init": {
+          "description": "Outcome of the callback registration (init): 'accepted', 'refused', 'no_callback_host' = no callback host to register; null = not attempted.",
+          "oneOf": [{ "type": "null" }, { "enum": ["accepted", "refused", "no_callback_host"] }]
+        },
+        "pong_missed": {
+          "description": "Consecutive PONGs overdue on this interface.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "listener_bound": {
+          "description": "Whether every callback listener this interface needs is bound.",
+          "type": "boolean"
+        },
+        "advertised_host": {
+          "description": "Callback host announced to the CCU; empty when it could not be determined; null when not chosen yet.",
+          "type": ["string", "null"]
+        },
+        "ccu_error": {
+          "description": "Last error(code, message) callback of the CCU, or null.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["code", "message"],
+              "properties": { "code": { "type": "integer" }, "message": { "type": "string" } },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "stop": {
+          "description": "Why the connection was stopped on purpose, or null.",
+          "oneOf": [{ "type": "null" }, { "enum": ["operator", "central_removed"] }]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

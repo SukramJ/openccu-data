@@ -60,6 +60,11 @@ openccu-data/
 │       ├── translation_extract.json.gz
 │       ├── translation_custom/*.json
 │       ├── profiles/*.json.gz (+ _receiver_type_aliases.json)
+│       ├── feature_catalog.json      curated, MIT
+│       ├── diagnosis_catalog.json    curated, MIT (see below)
+│       ├── diagnosis_fixtures/<kind>/*.json
+│       ├── redaction_rules.json
+│       ├── schemas/*.schema.json
 │       └── device_images/250/*.png (+ coupling/*.png)
 ├── script/                           CLI wrappers
 └── tests/
@@ -107,6 +112,99 @@ OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 | `RECEIVERS`        | (`extract_profiles` only) comma-separated list of receiver channel types                                                                        |
 
 `.env` files at the repository root are auto-loaded (existing env vars win).
+
+## CCU diagnosis catalogue
+
+The normative contract of openccu-loom
+[ADR 0098](https://github.com/SukramJ/openccu-loom/blob/main/docs/adr/0098-ccu-diagnostic-reports.md):
+a CCU fault reads the same in Home Assistant whether homematicip_local runs on
+aiohomematic or on openccu-loom. Both producers emit codes from one catalogue,
+and every text a user reads comes from it. Three curated documents (MIT), each
+with a JSON Schema under `openccu_data/data/schemas/`; the module
+`openccu_data.diagnosis_catalog` loads and validates them.
+
+### `diagnosis_catalog.json` — the codes
+
+`schema_version`, `codes{}`, `fallback.summary{en,de}` (placeholder `{code}`
+only); keys starting with `_` are documentation. Per code:
+
+| Field                                        | Meaning                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `kinds[]`                                    | report kinds the code belongs to; the first wave is `ccu-reachability`                |
+| `responsibility`                             | who has to act: `user`, `environment`, `ccu`, `device`, `loom`, `open`, `none`        |
+| `shared[]`                                   | further responsibilities that may be involved; never repeats `responsibility`         |
+| `likely`                                     | the verdict is inferred, not observed; the evidence says what could not be told apart |
+| `severity`                                   | HA issue severity: `warning`, `error`, `critical`                                     |
+| `action`                                     | `null` or `reauth`: the consumer starts the flow, not a hard-coded code               |
+| `learn_more_url`                             | `null` or an `https://` URL                                                           |
+| `parent`                                     | `null` or a code a consumer falls back to when it does not know this one              |
+| `origin`                                     | which producers emit it: `both`, `loom`, `direct` (aiohomematic)                      |
+| `summary{en,de}`, `steps[{id, text{en,de}}]` | the texts; `{name}` placeholders only                                                 |
+| `placeholders[]`                             | the placeholders a producer supplies; every text uses a subset                        |
+
+Rules the loader and the tests enforce:
+
+- **No reserved codes.** A code enters only with a fixture, and with a producer
+  on each side its `origin` names. A code enters as `loom` and is widened to
+  `both` only once aiohomematic's producer is confirmed.
+- **Step ids are stable.** A text change keeps the id; a new step gets a new id.
+  `tests/data/diagnosis_step_ids.json` records every published id; one leaves
+  the catalogue only by moving to `retired`.
+- A text uses only placeholders its code declares; en and de are both present.
+- `parent` names an existing code, and the chain has no cycle.
+
+### `diagnosis_fixtures/<kind>/*.json` — shared classifier fixtures
+
+`{name, signals{…}, expect{code, responsibility}}`. The signal record is
+normalised: the schema defines every name and value, and every signal is
+required, so no fixture leaves a value to a producer's default. Each producer
+maps its own observations onto the record and runs the fixtures in its own CI.
+A fixture with `expect` null for both fields states that the record raises no
+diagnosis. Signal record v1 of `ccu-reachability`:
+
+| Signal            | Values                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `failure_reason`  | `none`, `auth`, `timeout`, `network`, `circuit_breaker`, `internal`, `exhausted`, `unknown` — `timeout` wins over `network`                   |
+| `rega_marker`     | boot marker `GET /ise/checkrega.cgi`: `serving` (answered `OK`), `not_serving`, `no_answer`, `unsupported` (401/403/404), `null` = not probed |
+| `init`            | callback registration: `accepted`, `refused`, `no_callback_host`, `null` = not attempted                                                      |
+| `pong_missed`     | consecutive overdue PONGs                                                                                                                     |
+| `listener_bound`  | every callback listener the interface needs is bound                                                                                          |
+| `advertised_host` | announced callback host; `""` = undetermined, `null` = not chosen yet                                                                         |
+| `ccu_error`       | last `error(code, message)` callback of the CCU, or `null`                                                                                    |
+| `stop`            | `operator`, `central_removed`, or `null`                                                                                                      |
+
+### `redaction_rules.json` — the public variant of a report
+
+Each producer implements these rules in its own language. The method source is
+go-fabric's `diagreport/redact.go` (`Public`, `token`, `attrs`, `scrubber`);
+the rules are restated here, not copied.
+
+- **Identifier classes:** `host`, `ccu_serial`, `device`, `sysvar`, `program`,
+  `central`, `url`; in free text also `mac` and `opaque` (long hex runs), and
+  `value` for an unclassified attribute value. An IP address is tokenised in its
+  address class (`ipv4-private`, `global`, …), so the class stays readable.
+- **Tokens** are `<class>#<hash>`: the first 4 bytes of an HMAC-SHA256 over the
+  value with a random per-report salt of 16 bytes, hex-encoded. One value keeps
+  one token within a report and links to nothing outside it. `#` separates
+  because address classes contain `-`.
+- **Allow-list default:** an attribute value stays readable only if its key is
+  a known descriptive key, or the value is a number, a bool or a duration. A key
+  of `attribute_keys.identifier` is tokenised in its class; any other value
+  becomes a `value` token, so a key added later is hidden until it is
+  classified.
+- **Interface ids** (`<central>-<interface>`) get no class of their own: the
+  central part is a known identifier and is replaced, the interface name
+  (`HmIP-RF`) stays readable.
+- **URLs** keep their scheme; the host becomes a `host` token; user info, path
+  and query are dropped.
+- **Free-text scrubber, in order:** known identifiers (every value the report
+  tokenised, at least 3 characters, longest first, case-insensitive); URIs;
+  hex runs of 32 digits or more; device addresses; MACs; IP addresses.
+- **Device addresses:** the pattern matches the 14-digit hex form with an
+  optional `:channel`, the form HmIP-RF reports on a CCU. Addresses of other
+  forms are caught as known identifiers when the report names them.
+- **Secrets** are removed at the source, in both the full and the public
+  variant.
 
 ## Vendoring into consumer projects
 

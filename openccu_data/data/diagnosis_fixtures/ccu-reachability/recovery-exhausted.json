@@ -1,0 +1,17 @@
+{
+  "name": "retry budget consumed",
+  "signals": {
+    "failure_reason": "exhausted",
+    "rega_marker": "serving",
+    "init": null,
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "recovery-exhausted",
+    "responsibility": "open"
+  }
+}

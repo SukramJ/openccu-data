@@ -1,0 +1,17 @@
+{
+  "name": "a callback listener did not bind",
+  "signals": {
+    "failure_reason": "none",
+    "rega_marker": "serving",
+    "init": null,
+    "pong_missed": 0,
+    "listener_bound": false,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "callback-port-unavailable",
+    "responsibility": "environment"
+  }
+}

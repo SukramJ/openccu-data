@@ -1,3 +1,27 @@
+# Version 2026.12.3 (2026-12-16)
+
+## What's Changed
+
+### Added
+
+- **CCU diagnosis catalogue** (openccu-loom ADR 0098, step 1). New curated document
+  `data/diagnosis_catalog.json` with the `diagnosis_catalog` accessor module: one entry per CCU
+  diagnosis code with its kinds, responsibility, likely flag, HA severity, optional action
+  (`reauth`), parent and origin, and an en/de summary and guided steps with stable ids. Seeded
+  with the thirteen first-wave codes of kind `ccu-reachability`, each with origin `loom` until an
+  aiohomematic producer is confirmed.
+- **Shared classifier fixtures** under `data/diagnosis_fixtures/<kind>/`: a normalised signal record
+  and the code and responsibility every producer must derive from it. Every code has one fixture at
+  least; a fixture without a diagnosis guards against a classifier that always fires.
+- **Redaction rule list** `data/redaction_rules.json` for the public variant of a diagnostic report:
+  identifier classes, per-report HMAC tokens that keep their class (`device#a1b2c3d4`), the
+  allow-list for attribute keys and the free-text scrubber order.
+- JSON Schemas for the three documents under `data/schemas/`.
+
+### Changed
+
+- New test dependency `jsonschema` 4.26.0 (MIT) for the schema conformance tests.
+
 # Version 2026.12.2 (2026-12-16)
 
 ## What's Changed

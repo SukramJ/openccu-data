@@ -1,0 +1,134 @@
+{
+  "_comment": "Redaction rule list for the public variant of a CCU diagnostic report (MIT, own work; openccu-loom ADR 0098 point 7). Each producer implements these rules in its own language. Method source: go-fabric diagreport/redact.go (cited, not copied). Schema: schemas/redaction_rules.schema.json; the README section 'CCU diagnosis catalogue' explains every field.",
+  "schema_version": 1,
+  "token": {
+    "format": "{class}#{hash}",
+    "hash": "hmac-sha256",
+    "hash_bytes": 4,
+    "salt_bytes": 16,
+    "salt_scope": "report"
+  },
+  "classes": {
+    "host": {
+      "description": "Host name or IP address of the CCU, of this host or of any peer. An IP address is tokenised in its address class instead (see address_classes)."
+    },
+    "ccu_serial": {
+      "description": "Serial number of the CCU."
+    },
+    "device": {
+      "description": "Device or channel address."
+    },
+    "sysvar": {
+      "description": "Name of a system variable."
+    },
+    "program": {
+      "description": "Name of a CCU program."
+    },
+    "central": {
+      "description": "Name of a configured central. An interface id is '<central>-<interface>': its central part is replaced as a known identifier and the interface name stays readable."
+    },
+    "url": {
+      "description": "A URI with an authority. Only the scheme stays; the host becomes a 'host' token; user info, path and query are dropped."
+    },
+    "mac": {
+      "description": "A MAC address found in free text."
+    },
+    "opaque": {
+      "description": "A long hex run found in free text: a key, a token or a digest."
+    },
+    "value": {
+      "description": "An attribute value whose key is neither an identifier key nor a descriptive key, and that is not a plain value."
+    }
+  },
+  "address_classes": [
+    "loopback",
+    "multicast",
+    "ipv4-link-local",
+    "ipv4-private",
+    "ipv4",
+    "link-local",
+    "ula",
+    "global",
+    "other"
+  ],
+  "attribute_keys": {
+    "identifier": {
+      "host": "host",
+      "hostname": "host",
+      "advertised_host": "host",
+      "callback_host": "host",
+      "peer": "host",
+      "serial": "ccu_serial",
+      "ccu_serial": "ccu_serial",
+      "address": "device",
+      "device_address": "device",
+      "channel_address": "device",
+      "sysvar": "sysvar",
+      "sysvar_name": "sysvar",
+      "program": "program",
+      "program_name": "program",
+      "central": "central",
+      "central_name": "central",
+      "url": "url"
+    },
+    "interface_id": ["interface_id"],
+    "descriptive": [
+      "code",
+      "kind",
+      "reason",
+      "failure_reason",
+      "error",
+      "message",
+      "detail",
+      "state",
+      "status",
+      "phase",
+      "result",
+      "outcome",
+      "step",
+      "method",
+      "interface",
+      "transport",
+      "protocol",
+      "system_type",
+      "product",
+      "firmware",
+      "severity",
+      "responsibility"
+    ]
+  },
+  "plain_values": ["number", "bool", "duration"],
+  "known_identifier_min_length": 3,
+  "scrubber": [
+    {
+      "step": "known_identifiers",
+      "order": "longest_first",
+      "case_insensitive": true
+    },
+    {
+      "step": "uri",
+      "pattern": "\\b[A-Za-z][A-Za-z0-9+.-]*://[^\\s\"'<>|]+",
+      "class": "url"
+    },
+    {
+      "step": "hex_run",
+      "pattern": "\\b[0-9A-Fa-f]{32,}\\b",
+      "class": "opaque"
+    },
+    {
+      "step": "device_address",
+      "pattern": "\\b[0-9A-Fa-f]{14}(?::[0-9]+)?\\b",
+      "class": "device"
+    },
+    {
+      "step": "mac",
+      "pattern": "\\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\\b",
+      "class": "mac"
+    },
+    {
+      "step": "ip",
+      "class": "address_class"
+    }
+  ],
+  "secrets": "removed_at_source"
+}
