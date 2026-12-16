@@ -20,6 +20,8 @@ from openccu_data.feature_catalog import (
 # the catalog side: a loom key must never be dropped or renamed here.
 LOOM_FEATURE_KEYS = (
     "hub.sysvars",
+    "hub.sysvars.push",
+    "hub.sysvars.change_time",
     "hub.programs",
     "hub.alarm_messages",
     "hub.inbox",
@@ -66,7 +68,7 @@ def test_catalog_loads_and_is_cached() -> None:
 
 
 def test_every_loom_key_is_present_with_origin_loom() -> None:
-    """Loom's 33 keys appear verbatim, in loom's order, marked as loom's."""
+    """Loom's 35 keys appear verbatim, in loom's order, marked as loom's."""
     catalog = feature_catalog()
     loom_keys = tuple(f.key for f in catalog.features if f.origin == "loom")
     assert loom_keys == LOOM_FEATURE_KEYS
@@ -76,8 +78,6 @@ def test_catalog_only_keys() -> None:
     """The keys the plan adds beyond loom's are present."""
     keys = set(feature_catalog().keys)
     assert {
-        "hub.sysvars.push",
-        "hub.sysvars.change_time",
         "device.values.push",
         "device.links",
         "device.paramsets",
