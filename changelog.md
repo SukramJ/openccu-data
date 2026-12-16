@@ -1,3 +1,14 @@
+# Version 2026.12.2 (2026-12-16)
+
+## What's Changed
+
+### Fixed
+
+- **Feature catalog.** `hub.sysvars.push` and `hub.sysvars.change_time` are openccu-loom feature keys now
+  (origin `loom`, listed right after `hub.sysvars` in loom's order). Pushed device values on CCU-Jack
+  (direct) are conditional instead of supported: aiohomematic polls CCU-Jack by default and receives
+  pushed values only when the integration delivers them via MQTT.
+
 # Version 2026.12.1 (2026-12-16)
 
 ## What's Changed
