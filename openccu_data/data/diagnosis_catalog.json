@@ -1,0 +1,496 @@
+{
+  "_comment": "Curated CCU diagnosis catalogue (MIT, own work — not extracted from OpenCCU-Base). One entry per diagnosis code (openccu-loom ADR 0098). Texts come only from here: a producer emits a code and its placeholders. Step ids are stable: a text change keeps the id, a new step gets a new id, a removed id is listed as retired in tests/data/diagnosis_step_ids.json. A code enters only with a fixture under diagnosis_fixtures/<kind>/ and a producer on each side its origin names. Schema: schemas/diagnosis_catalog.schema.json.",
+  "schema_version": 1,
+  "codes": {
+    "ccu-booting": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "none",
+      "shared": [
+        "ccu"
+      ],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} is still starting up.",
+        "de": "Die CCU von {central} startet noch."
+      },
+      "steps": [
+        {
+          "id": "wait-for-boot",
+          "text": {
+            "en": "Wait until the CCU has finished starting; the connection resumes on its own.",
+            "de": "Warte, bis die CCU fertig gestartet ist; die Verbindung wird danach von selbst wieder aufgenommen."
+          }
+        },
+        {
+          "id": "check-ccu-webui",
+          "text": {
+            "en": "If the CCU stays in this state, open its web interface and check whether it finishes starting.",
+            "de": "Bleibt die CCU in diesem Zustand, öffne ihre Weboberfläche und prüfe, ob der Start abgeschlossen wird."
+          }
+        }
+      ],
+      "placeholders": [
+        "central"
+      ]
+    },
+    "ccu-unreachable": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "environment",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} at {host} cannot be reached.",
+        "de": "Die CCU von {central} unter {host} ist nicht erreichbar."
+      },
+      "steps": [
+        {
+          "id": "check-ccu-power",
+          "text": {
+            "en": "Check that the CCU is powered and connected to the network.",
+            "de": "Prüfe, ob die CCU eingeschaltet und mit dem Netzwerk verbunden ist."
+          }
+        },
+        {
+          "id": "check-host-address",
+          "text": {
+            "en": "Check that {host} is still the CCU's address.",
+            "de": "Prüfe, ob {host} noch die Adresse der CCU ist."
+          }
+        },
+        {
+          "id": "check-network-path",
+          "text": {
+            "en": "Check firewalls and routing between this host and the CCU.",
+            "de": "Prüfe Firewalls und Routing zwischen diesem Host und der CCU."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "host"
+      ]
+    },
+    "ccu-not-answering": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "ccu",
+      "shared": [
+        "environment"
+      ],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} at {host} accepts connections but does not answer in time.",
+        "de": "Die CCU von {central} unter {host} nimmt Verbindungen an, antwortet aber nicht rechtzeitig."
+      },
+      "steps": [
+        {
+          "id": "check-ccu-load",
+          "text": {
+            "en": "Check in the CCU's web interface whether it is overloaded or hanging.",
+            "de": "Prüfe in der Weboberfläche der CCU, ob sie überlastet ist oder hängt."
+          }
+        },
+        {
+          "id": "restart-ccu",
+          "text": {
+            "en": "If the CCU does not recover, restart it.",
+            "de": "Erholt sich die CCU nicht, starte sie neu."
+          }
+        },
+        {
+          "id": "check-network-path",
+          "text": {
+            "en": "Check for packet loss between this host and the CCU.",
+            "de": "Prüfe, ob zwischen diesem Host und der CCU Pakete verloren gehen."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "host"
+      ]
+    },
+    "ccu-auth-refused": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "user",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": "reauth",
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} refused the credentials.",
+        "de": "Die CCU von {central} hat die Zugangsdaten abgelehnt."
+      },
+      "steps": [
+        {
+          "id": "check-credentials",
+          "text": {
+            "en": "Check the user name and password configured for {central}.",
+            "de": "Prüfe Benutzername und Passwort, die für {central} eingetragen sind."
+          }
+        },
+        {
+          "id": "check-ccu-account",
+          "text": {
+            "en": "Check in the CCU that the account exists and may use the API.",
+            "de": "Prüfe in der CCU, ob das Konto existiert und die Schnittstelle nutzen darf."
+          }
+        }
+      ],
+      "placeholders": [
+        "central"
+      ]
+    },
+    "ccu-internal-error": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "ccu",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} reported an internal error on {interface_id}.",
+        "de": "Die CCU von {central} hat auf {interface_id} einen internen Fehler gemeldet."
+      },
+      "steps": [
+        {
+          "id": "check-ccu-log",
+          "text": {
+            "en": "Check the CCU's system log for the error.",
+            "de": "Prüfe das Systemprotokoll der CCU auf den Fehler."
+          }
+        },
+        {
+          "id": "restart-ccu",
+          "text": {
+            "en": "If the error persists, restart the CCU.",
+            "de": "Bleibt der Fehler bestehen, starte die CCU neu."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id"
+      ]
+    },
+    "callback-port-unavailable": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "environment",
+      "shared": [
+        "user"
+      ],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The callback port {port} could not be opened.",
+        "de": "Der Callback-Port {port} konnte nicht geöffnet werden."
+      },
+      "steps": [
+        {
+          "id": "check-port-in-use",
+          "text": {
+            "en": "Check whether another program on this host already uses port {port}.",
+            "de": "Prüfe, ob ein anderes Programm auf diesem Host Port {port} bereits belegt."
+          }
+        },
+        {
+          "id": "change-callback-port",
+          "text": {
+            "en": "Configure a free callback port.",
+            "de": "Trage einen freien Callback-Port ein."
+          }
+        }
+      ],
+      "placeholders": [
+        "port"
+      ]
+    },
+    "callback-host-undetermined": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "environment",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "No callback address could be determined for {central}.",
+        "de": "Für {central} konnte keine Callback-Adresse ermittelt werden."
+      },
+      "steps": [
+        {
+          "id": "set-callback-host",
+          "text": {
+            "en": "Configure the callback host explicitly: the address under which the CCU reaches this host.",
+            "de": "Trage den Callback-Host ausdrücklich ein: die Adresse, unter der die CCU diesen Host erreicht."
+          }
+        },
+        {
+          "id": "check-route-to-ccu",
+          "text": {
+            "en": "Check that this host has a network route to the CCU.",
+            "de": "Prüfe, ob dieser Host eine Netzwerkroute zur CCU hat."
+          }
+        }
+      ],
+      "placeholders": [
+        "central"
+      ]
+    },
+    "callback-unreachable-from-ccu": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "environment",
+      "shared": [],
+      "likely": true,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} probably cannot reach the callback address {advertised_host} on {interface_id}.",
+        "de": "Die CCU von {central} erreicht die Callback-Adresse {advertised_host} auf {interface_id} vermutlich nicht."
+      },
+      "steps": [
+        {
+          "id": "check-advertised-host",
+          "text": {
+            "en": "Check that {advertised_host} is an address of this host that the CCU can reach.",
+            "de": "Prüfe, ob {advertised_host} eine Adresse dieses Hosts ist, die die CCU erreichen kann."
+          }
+        },
+        {
+          "id": "check-firewall",
+          "text": {
+            "en": "Check that a firewall lets the CCU connect to the callback port of this host.",
+            "de": "Prüfe, ob eine Firewall Verbindungen der CCU zum Callback-Port dieses Hosts zulässt."
+          }
+        },
+        {
+          "id": "check-container-network",
+          "text": {
+            "en": "If this runs in a container, check that the callback port is published or host networking is used.",
+            "de": "Läuft dies in einem Container, prüfe, ob der Callback-Port veröffentlicht ist oder das Host-Netzwerk genutzt wird."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "advertised_host"
+      ]
+    },
+    "ccu-reported-error": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "ccu",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The CCU of {central} reported error {ccu_error_code} on {interface_id}: {ccu_error_message}",
+        "de": "Die CCU von {central} hat auf {interface_id} den Fehler {ccu_error_code} gemeldet: {ccu_error_message}"
+      },
+      "steps": [
+        {
+          "id": "check-ccu-log",
+          "text": {
+            "en": "Check the CCU's system log around the time of the error.",
+            "de": "Prüfe das Systemprotokoll der CCU um den Zeitpunkt des Fehlers."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "ccu_error_code",
+        "ccu_error_message"
+      ]
+    },
+    "circuit-open": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "none",
+      "shared": [
+        "environment"
+      ],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "Calls to {interface_id} are paused after repeated failures.",
+        "de": "Aufrufe an {interface_id} sind nach wiederholten Fehlern pausiert."
+      },
+      "steps": [
+        {
+          "id": "see-first-cause",
+          "text": {
+            "en": "Look at the first failure in the evidence; it is the cause of the pause.",
+            "de": "Sieh dir den ersten Fehler in den Belegen an; er ist die Ursache der Pause."
+          }
+        },
+        {
+          "id": "wait-for-retry",
+          "text": {
+            "en": "Calls resume on their own after the pause.",
+            "de": "Die Aufrufe werden nach der Pause von selbst wieder aufgenommen."
+          }
+        }
+      ],
+      "placeholders": [
+        "interface_id"
+      ]
+    },
+    "recovery-exhausted": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "open",
+      "shared": [],
+      "likely": false,
+      "severity": "critical",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "Reconnecting to the CCU of {central} gave up after repeated attempts.",
+        "de": "Die Wiederverbindung zur CCU von {central} wurde nach wiederholten Versuchen aufgegeben."
+      },
+      "steps": [
+        {
+          "id": "see-first-cause",
+          "text": {
+            "en": "Look at the first failure in the evidence; it is the cause.",
+            "de": "Sieh dir den ersten Fehler in den Belegen an; er ist die Ursache."
+          }
+        },
+        {
+          "id": "reconnect",
+          "text": {
+            "en": "Once the cause is fixed, reconnect {central}.",
+            "de": "Ist die Ursache behoben, verbinde {central} neu."
+          }
+        }
+      ],
+      "placeholders": [
+        "central"
+      ]
+    },
+    "cancelled": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "none",
+      "shared": [],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "The connection to the CCU of {central} was stopped.",
+        "de": "Die Verbindung zur CCU von {central} wurde beendet."
+      },
+      "steps": [
+        {
+          "id": "no-action",
+          "text": {
+            "en": "No action is needed if the stop was intended.",
+            "de": "Ist das Beenden gewollt, ist nichts zu tun."
+          }
+        }
+      ],
+      "placeholders": [
+        "central"
+      ]
+    },
+    "internal": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "loom",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "summary": {
+        "en": "An unexpected error occurred while talking to the CCU of {central}.",
+        "de": "Bei der Verbindung zur CCU von {central} ist ein unerwarteter Fehler aufgetreten."
+      },
+      "steps": [
+        {
+          "id": "report-issue",
+          "text": {
+            "en": "Report the problem with the diagnostic report attached.",
+            "de": "Melde das Problem und hänge den Diagnosebericht an."
+          }
+        }
+      ],
+      "placeholders": [
+        "central"
+      ]
+    }
+  },
+  "fallback": {
+    "summary": {
+      "en": "Diagnosis {code}",
+      "de": "Diagnose {code}"
+    }
+  }
+}

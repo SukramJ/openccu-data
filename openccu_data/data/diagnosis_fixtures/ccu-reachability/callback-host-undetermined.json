@@ -1,0 +1,17 @@
+{
+  "name": "egress detection empty, registration without callback host",
+  "signals": {
+    "failure_reason": "none",
+    "rega_marker": "serving",
+    "init": "no_callback_host",
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "callback-host-undetermined",
+    "responsibility": "environment"
+  }
+}

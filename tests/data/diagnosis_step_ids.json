@@ -1,0 +1,31 @@
+{
+  "_comment": "Every step id the catalogue has published, per code. A step id leaves the catalogue only by moving to 'retired'; a new step id is added here in the same change.",
+  "published": {
+    "ccu-booting": ["wait-for-boot", "check-ccu-webui"],
+    "ccu-unreachable": [
+      "check-ccu-power",
+      "check-host-address",
+      "check-network-path"
+    ],
+    "ccu-not-answering": [
+      "check-ccu-load",
+      "restart-ccu",
+      "check-network-path"
+    ],
+    "ccu-auth-refused": ["check-credentials", "check-ccu-account"],
+    "ccu-internal-error": ["check-ccu-log", "restart-ccu"],
+    "callback-port-unavailable": ["check-port-in-use", "change-callback-port"],
+    "callback-host-undetermined": ["set-callback-host", "check-route-to-ccu"],
+    "callback-unreachable-from-ccu": [
+      "check-advertised-host",
+      "check-firewall",
+      "check-container-network"
+    ],
+    "ccu-reported-error": ["check-ccu-log"],
+    "circuit-open": ["see-first-cause", "wait-for-retry"],
+    "recovery-exhausted": ["see-first-cause", "reconnect"],
+    "cancelled": ["no-action"],
+    "internal": ["report-issue"]
+  },
+  "retired": {}
+}

@@ -1,0 +1,17 @@
+{
+  "name": "breaker open",
+  "signals": {
+    "failure_reason": "circuit_breaker",
+    "rega_marker": "serving",
+    "init": "accepted",
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "circuit-open",
+    "responsibility": "none"
+  }
+}

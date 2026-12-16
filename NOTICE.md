@@ -48,8 +48,11 @@ contain hand-curated translation overrides authored by the openccu-data
 maintainers and are released under the MIT License together with the rest of
 the code.
 
-The same holds for the curated documents `openccu_data/data/device_semantics.json`
-and `openccu_data/data/feature_catalog.json`: they are not derived from
+The same holds for the curated documents `openccu_data/data/device_semantics.json`,
+`openccu_data/data/feature_catalog.json`, `openccu_data/data/diagnosis_catalog.json`,
+`openccu_data/data/redaction_rules.json`, the fixtures under
+`openccu_data/data/diagnosis_fixtures/` and the JSON Schemas under
+`openccu_data/data/schemas/`: they are not derived from
 OpenCCU-Base or OpenCCU, are authored by the openccu-data maintainers and are
 released under the MIT License.
 

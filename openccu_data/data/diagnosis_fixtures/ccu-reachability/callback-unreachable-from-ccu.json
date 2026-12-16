@@ -1,0 +1,17 @@
+{
+  "name": "pong overdue after accepted init",
+  "signals": {
+    "failure_reason": "none",
+    "rega_marker": "serving",
+    "init": "accepted",
+    "pong_missed": 3,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "callback-unreachable-from-ccu",
+    "responsibility": "environment"
+  }
+}

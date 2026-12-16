@@ -1,0 +1,17 @@
+{
+  "name": "no answer to the boot marker, timeout",
+  "signals": {
+    "failure_reason": "timeout",
+    "rega_marker": "no_answer",
+    "init": null,
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "ccu-not-answering",
+    "responsibility": "ccu"
+  }
+}

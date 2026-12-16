@@ -1,0 +1,17 @@
+{
+  "name": "CCU internal error",
+  "signals": {
+    "failure_reason": "internal",
+    "rega_marker": "serving",
+    "init": "accepted",
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "ccu-internal-error",
+    "responsibility": "ccu"
+  }
+}

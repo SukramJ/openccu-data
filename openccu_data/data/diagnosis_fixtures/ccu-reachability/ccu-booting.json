@@ -1,0 +1,17 @@
+{
+  "name": "boot marker answers, not OK",
+  "signals": {
+    "failure_reason": "none",
+    "rega_marker": "not_serving",
+    "init": null,
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null
+  },
+  "expect": {
+    "code": "ccu-booting",
+    "responsibility": "none"
+  }
+}

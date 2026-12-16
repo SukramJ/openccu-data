@@ -1,0 +1,20 @@
+{
+  "name": "CCU error callback",
+  "signals": {
+    "failure_reason": "none",
+    "rega_marker": "serving",
+    "init": "accepted",
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": {
+      "code": -1,
+      "message": "fixture message"
+    },
+    "stop": null
+  },
+  "expect": {
+    "code": "ccu-reported-error",
+    "responsibility": "ccu"
+  }
+}
