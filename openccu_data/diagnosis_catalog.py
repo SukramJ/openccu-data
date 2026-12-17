@@ -83,6 +83,7 @@ class Diagnosis:
     learn_more_url: str | None
     parent: str | None
     origin: Origin
+    signal: str
     summary: Text
     steps: tuple[Step, ...]
     placeholders: tuple[str, ...]
@@ -215,6 +216,9 @@ def _diagnosis(code: str, entry: Mapping[str, Any]) -> Diagnosis:
     if url is not None and (not isinstance(url, str) or not url.startswith("https://")):
         raise ValueError(f"{code}.learn_more_url: expected null or an https URL")
     _one_of(entry["origin"], ORIGINS, f"{code}.origin")
+    signal = entry.get("signal")
+    if not isinstance(signal, str) or not signal.strip():
+        raise ValueError(f"{code}.signal: expected the detection rule as a non-empty string")
     placeholders = tuple(entry["placeholders"])
     if len(set(placeholders)) != len(placeholders) or not all(
         isinstance(p, str) and _PLACEHOLDER.match(p) for p in placeholders
@@ -245,6 +249,7 @@ def _diagnosis(code: str, entry: Mapping[str, Any]) -> Diagnosis:
         learn_more_url=url,
         parent=entry["parent"],
         origin=entry["origin"],
+        signal=signal,
         summary=summary,
         steps=tuple(steps),
         placeholders=placeholders,

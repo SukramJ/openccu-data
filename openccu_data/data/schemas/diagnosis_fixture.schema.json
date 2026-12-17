@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SukramJ/openccu-data/openccu_data/data/schemas/diagnosis_fixture.schema.json",
   "title": "CCU diagnosis fixture",
-  "description": "One file under diagnosis_fixtures/<kind>/: a normalised signal record and the diagnosis every producer must derive from it (openccu-loom ADR 0098 point 5). Every signal is required, so a fixture never leaves a value to a producer's default. A fixture whose expect is null for both fields states that the record raises no diagnosis.",
+  "description": "One file under diagnosis_fixtures/<kind>/: a normalised signal record of that kind (the tests validate each directory against its own record) and the diagnosis every producer must derive from it (openccu-loom ADR 0098 point 5). Every signal is required, so a fixture never leaves a value to a producer's default. A fixture whose expect is null for both fields states that the record raises no diagnosis.",
   "type": "object",
   "required": ["name", "signals", "expect"],
   "properties": {
     "name": { "type": "string", "minLength": 1 },
-    "signals": { "$ref": "#/$defs/ccu_reachability_signals" },
+    "signals": { "oneOf": [{ "$ref": "#/$defs/ccu_reachability_signals" }, { "$ref": "#/$defs/command_signals" }] },
     "expect": {
       "oneOf": [
         {
@@ -84,6 +84,100 @@
         "stop": {
           "description": "Why the connection was stopped on purpose, or null.",
           "oneOf": [{ "type": "null" }, { "enum": ["operator", "central_removed"] }]
+        }
+      },
+      "additionalProperties": false
+    },
+    "command_signals": {
+      "description": "Signal record v1 of kind command: one write attempt and what the CCU and the device said about it.",
+      "type": "object",
+      "required": [
+        "outcome",
+        "fault_code",
+        "interface",
+        "method",
+        "paramset",
+        "rx_mode_sent",
+        "device_rx_mode",
+        "unreach",
+        "config_pending",
+        "confirmation"
+      ],
+      "properties": {
+        "outcome": {
+          "description": "How the call ended: 'ok' = the CCU answered without a fault, 'fault' = the CCU answered with a fault, 'no_connection' = no connection could be made, 'reply_lost' = sent, but the connection broke before the reply, 'timeout' = no reply in time, 'circuit_open' = not sent, calls are paused, 'shed' = never sent (superseded, queue full, throttle closed), 'permission_denied' = refused by the access tier.",
+          "enum": [
+            "ok",
+            "fault",
+            "no_connection",
+            "reply_lost",
+            "timeout",
+            "circuit_open",
+            "shed",
+            "permission_denied"
+          ]
+        },
+        "fault_code": {
+          "description": "The fault code when outcome is 'fault', else null.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "interface": {
+          "description": "The interface family of the target: 'bidcos_rf' (rfd), 'bidcos_wired' (hs485d), 'hmip_rf', 'hmip_wired', 'other'.",
+          "enum": [
+            "bidcos_rf",
+            "bidcos_wired",
+            "hmip_rf",
+            "hmip_wired",
+            "other"
+          ]
+        },
+        "method": {
+          "description": "The write call: setValue or putParamset.",
+          "enum": [
+            "set_value",
+            "put_paramset"
+          ]
+        },
+        "paramset": {
+          "description": "The paramset written: 'values' (always for set_value), 'master', 'link'.",
+          "enum": [
+            "values",
+            "master",
+            "link"
+          ]
+        },
+        "rx_mode_sent": {
+          "description": "The receive mode passed with the call: 'none' = not passed, 'wakeup', 'burst', 'other' = any other value.",
+          "enum": [
+            "none",
+            "wakeup",
+            "burst",
+            "other"
+          ]
+        },
+        "device_rx_mode": {
+          "description": "RX_MODE of the target's device description, a bit set (1 ALWAYS, 2 BURST, 4 CONFIG, 8 WAKEUP, 16 LAZY_CONFIG); 0 when the description carries none.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "unreach": {
+          "description": "UNREACH on the device's channel 0 was true at the write or turned true within the report window.",
+          "type": "boolean"
+        },
+        "config_pending": {
+          "description": "CONFIG_PENDING on the device's channel 0 was true after the write.",
+          "type": "boolean"
+        },
+        "confirmation": {
+          "description": "Whether an event confirmed the written value: 'confirmed', 'unconfirmed' = the optimistic window closed without one, 'none' = no optimistic value was set (a fault, a paramset write, a write that never went out).",
+          "enum": [
+            "confirmed",
+            "unconfirmed",
+            "none"
+          ]
         }
       },
       "additionalProperties": false

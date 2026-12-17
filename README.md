@@ -130,7 +130,7 @@ only); keys starting with `_` are documentation. Per code:
 
 | Field                                        | Meaning                                                                               |
 | -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `kinds[]`                                    | report kinds the code belongs to; the first wave is `ccu-reachability`                |
+| `kinds[]`                                    | report kinds the code belongs to: `ccu-reachability`, `command`                       |
 | `responsibility`                             | who has to act: `user`, `environment`, `ccu`, `device`, `loom`, `open`, `none`        |
 | `shared[]`                                   | further responsibilities that may be involved; never repeats `responsibility`         |
 | `likely`                                     | the verdict is inferred, not observed; the evidence says what could not be told apart |
@@ -139,6 +139,7 @@ only); keys starting with `_` are documentation. Per code:
 | `learn_more_url`                             | `null` or an `https://` URL                                                           |
 | `parent`                                     | `null` or a code a consumer falls back to when it does not know this one              |
 | `origin`                                     | which producers emit it: `both`, `loom`, `direct` (aiohomematic)                      |
+| `signal`                                     | how it is detected: the condition on the kind's signal record, with the firmware line |
 | `summary{en,de}`, `steps[{id, text{en,de}}]` | the texts; `{name}` placeholders only                                                 |
 | `placeholders[]`                             | the placeholders a producer supplies; every text uses a subset                        |
 
@@ -172,6 +173,26 @@ diagnosis. Signal record v1 of `ccu-reachability`:
 | `advertised_host` | announced callback host; `""` = undetermined, `null` = not chosen yet                                                                         |
 | `ccu_error`       | last `error(code, message)` callback of the CCU, or `null`                                                                                    |
 | `stop`            | `operator`, `central_removed`, or `null`                                                                                                      |
+
+Signal record v1 of `command`, one write attempt:
+
+| Signal           | Values                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `outcome`        | `ok`, `fault`, `no_connection`, `reply_lost`, `timeout`, `circuit_open`, `shed` (never sent), `permission_denied` |
+| `fault_code`     | the fault code when `outcome` is `fault`, else `null`                                                             |
+| `interface`      | `bidcos_rf` (rfd), `bidcos_wired` (hs485d), `hmip_rf`, `hmip_wired`, `other`                                      |
+| `method`         | `set_value`, `put_paramset`                                                                                       |
+| `paramset`       | `values`, `master`, `link`                                                                                        |
+| `rx_mode_sent`   | receive mode passed with the call: `none`, `wakeup`, `burst`, `other`                                             |
+| `device_rx_mode` | `RX_MODE` bit set of the device description (1 ALWAYS, 2 BURST, 4 CONFIG, 8 WAKEUP, 16 LAZY_CONFIG), `0` = none   |
+| `unreach`        | `UNREACH` on channel 0 true at the write or within the window                                                     |
+| `config_pending` | `CONFIG_PENDING` on channel 0 true after the write                                                                |
+| `confirmation`   | `confirmed`, `unconfirmed` (optimistic window closed without an event), `none` (no optimistic value)              |
+
+Only fault codes whose meaning the open firmware states are mapped (rfd and
+hs485d); every other fault, HmIP's included, is `command-ccu-reported-error`.
+Duty cycle, a busy radio and an invalid value have no wire signal and stay
+candidates.
 
 ### `redaction_rules.json` — the public variant of a report
 

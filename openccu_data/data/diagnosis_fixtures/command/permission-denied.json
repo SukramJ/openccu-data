@@ -1,0 +1,19 @@
+{
+  "name": "write not permitted",
+  "signals": {
+    "outcome": "permission_denied",
+    "fault_code": null,
+    "interface": "other",
+    "method": "set_value",
+    "paramset": "values",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": false,
+    "confirmation": "none"
+  },
+  "expect": {
+    "code": "command-permission-denied",
+    "responsibility": "user"
+  }
+}

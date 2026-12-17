@@ -1,0 +1,19 @@
+{
+  "name": "MASTER write accepted, config pending",
+  "signals": {
+    "outcome": "ok",
+    "fault_code": null,
+    "interface": "bidcos_rf",
+    "method": "put_paramset",
+    "paramset": "master",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": true,
+    "confirmation": "none"
+  },
+  "expect": {
+    "code": "command-config-pending",
+    "responsibility": "device"
+  }
+}

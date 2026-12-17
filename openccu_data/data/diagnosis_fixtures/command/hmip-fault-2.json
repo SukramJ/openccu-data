@@ -1,0 +1,19 @@
+{
+  "name": "HmIP fault -2 is not mapped",
+  "signals": {
+    "outcome": "fault",
+    "fault_code": -2,
+    "interface": "hmip_rf",
+    "method": "set_value",
+    "paramset": "values",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": false,
+    "confirmation": "none"
+  },
+  "expect": {
+    "code": "command-ccu-reported-error",
+    "responsibility": "ccu"
+  }
+}

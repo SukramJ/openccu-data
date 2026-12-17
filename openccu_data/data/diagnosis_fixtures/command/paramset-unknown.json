@@ -1,0 +1,19 @@
+{
+  "name": "fault -3 on a putParamset",
+  "signals": {
+    "outcome": "fault",
+    "fault_code": -3,
+    "interface": "bidcos_rf",
+    "method": "put_paramset",
+    "paramset": "master",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": false,
+    "confirmation": "none"
+  },
+  "expect": {
+    "code": "command-paramset-unknown",
+    "responsibility": "loom"
+  }
+}
