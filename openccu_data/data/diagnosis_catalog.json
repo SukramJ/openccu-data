@@ -16,6 +16,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "rega_marker is not_serving (GET /ise/checkrega.cgi answered, but not OK).",
       "summary": {
         "en": "The CCU of {central} is still starting up.",
         "de": "Die CCU von {central} startet noch."
@@ -52,6 +53,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is network.",
       "summary": {
         "en": "The CCU of {central} at {host} cannot be reached.",
         "de": "Die CCU von {central} unter {host} ist nicht erreichbar."
@@ -98,6 +100,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is timeout.",
       "summary": {
         "en": "The CCU of {central} at {host} accepts connections but does not answer in time.",
         "de": "Die CCU von {central} unter {host} nimmt Verbindungen an, antwortet aber nicht rechtzeitig."
@@ -142,6 +145,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is auth.",
       "summary": {
         "en": "The CCU of {central} refused the credentials.",
         "de": "Die CCU von {central} hat die Zugangsdaten abgelehnt."
@@ -178,6 +182,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is internal.",
       "summary": {
         "en": "The CCU of {central} reported an internal error on {interface_id}.",
         "de": "Die CCU von {central} hat auf {interface_id} einen internen Fehler gemeldet."
@@ -217,6 +222,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "listener_bound is false.",
       "summary": {
         "en": "The callback port {port} could not be opened.",
         "de": "Der Callback-Port {port} konnte nicht geöffnet werden."
@@ -253,6 +259,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "init is no_callback_host.",
       "summary": {
         "en": "No callback address could be determined for {central}.",
         "de": "Für {central} konnte keine Callback-Adresse ermittelt werden."
@@ -289,6 +296,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "init is accepted and pong_missed is above 0.",
       "summary": {
         "en": "The CCU of {central} probably cannot reach the callback address {advertised_host} on {interface_id}.",
         "de": "Die CCU von {central} erreicht die Callback-Adresse {advertised_host} auf {interface_id} vermutlich nicht."
@@ -334,6 +342,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "ccu_error is not null: the CCU sent an error(code, message) callback.",
       "summary": {
         "en": "The CCU of {central} reported error {ccu_error_code} on {interface_id}: {ccu_error_message}",
         "de": "Die CCU von {central} hat auf {interface_id} den Fehler {ccu_error_code} gemeldet: {ccu_error_message}"
@@ -368,6 +377,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is circuit_breaker.",
       "summary": {
         "en": "Calls to {interface_id} are paused after repeated failures.",
         "de": "Aufrufe an {interface_id} sind nach wiederholten Fehlern pausiert."
@@ -404,6 +414,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is exhausted.",
       "summary": {
         "en": "Reconnecting to the CCU of {central} gave up after repeated attempts.",
         "de": "Die Wiederverbindung zur CCU von {central} wurde nach wiederholten Versuchen aufgegeben."
@@ -440,6 +451,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "stop is not null.",
       "summary": {
         "en": "The connection to the CCU of {central} was stopped.",
         "de": "Die Verbindung zur CCU von {central} wurde beendet."
@@ -469,6 +481,7 @@
       "learn_more_url": null,
       "parent": null,
       "origin": "loom",
+      "signal": "failure_reason is unknown.",
       "summary": {
         "en": "An unexpected error occurred while talking to the CCU of {central}.",
         "de": "Bei der Verbindung zur CCU von {central} ist ein unerwarteter Fehler aufgetreten."
@@ -484,6 +497,576 @@
       ],
       "placeholders": [
         "central"
+      ]
+    },
+    "command-target-unknown": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "user",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome fault, fault_code -2, interface bidcos_rf or bidcos_wired: the daemon knows no such device or channel (rfd/RFManager.cpp:169, hs485d/HS485Manager.cpp:217; every -2 of rfd and hs485d is an unknown instance).",
+      "summary": {
+        "en": "The CCU does not know {address}; writing {parameter} was refused.",
+        "de": "Die CCU kennt {address} nicht; das Schreiben von {parameter} wurde abgelehnt."
+      },
+      "steps": [
+        {
+          "id": "check-device-paired",
+          "text": {
+            "en": "Check that the device is still paired with the CCU.",
+            "de": "Prüfe, ob das Gerät noch an der CCU angelernt ist."
+          }
+        },
+        {
+          "id": "reload-devices",
+          "text": {
+            "en": "Reload the device list of {central} so that removed devices disappear.",
+            "de": "Lade die Geräteliste von {central} neu, damit entfernte Geräte verschwinden."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-paramset-unknown": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "loom",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome fault, fault_code -3, interface bidcos_rf or bidcos_wired: the channel has no such paramset (rfd/RFChannel.cpp:77 and :159; every -3 of rfd and hs485d is an unknown paramset).",
+      "summary": {
+        "en": "The CCU refused a write to {address}: the channel has no paramset for {parameter}.",
+        "de": "Die CCU hat einen Schreibbefehl an {address} abgelehnt: der Kanal hat keinen Parametersatz für {parameter}."
+      },
+      "steps": [
+        {
+          "id": "reload-device-description",
+          "text": {
+            "en": "Reload the device description of {address}; the device may have changed its firmware.",
+            "de": "Lade die Gerätebeschreibung von {address} neu; das Gerät hat womöglich eine andere Firmware."
+          }
+        },
+        {
+          "id": "report-issue",
+          "text": {
+            "en": "Report the problem with the diagnostic report attached.",
+            "de": "Melde das Problem und hänge den Diagnosebericht an."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-parameter-unknown": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "loom",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome fault, fault_code -5, interface bidcos_rf, method set_value, rx_mode_sent none, wakeup or burst: the VALUES paramset has no such parameter (rfd/RFChannel.cpp:163). With another rx_mode_sent, -5 is the rejected receive mode instead (rfd/RFManager.cpp:188).",
+      "summary": {
+        "en": "The CCU refused writing {parameter} on {address}: the channel has no such parameter.",
+        "de": "Die CCU hat das Schreiben von {parameter} auf {address} abgelehnt: der Kanal hat keinen solchen Parameter."
+      },
+      "steps": [
+        {
+          "id": "reload-device-description",
+          "text": {
+            "en": "Reload the device description of {address}; the device may have changed its firmware.",
+            "de": "Lade die Gerätebeschreibung von {address} neu; das Gerät hat womöglich eine andere Firmware."
+          }
+        },
+        {
+          "id": "report-issue",
+          "text": {
+            "en": "Report the problem with the diagnostic report attached.",
+            "de": "Melde das Problem und hänge den Diagnosebericht an."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-device-not-answering": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "device",
+      "shared": [
+        "environment"
+      ],
+      "likely": true,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome fault, fault_code -1, interface bidcos_rf, unreach true. rfd answers -1 for every failed send (libXmlRpc/src/XmlRpcException.h:29 makes -1 the default code) and stops sending after two failures in a row (rfd/RFDevice.cpp:86-88); UNREACH on channel 0 is the only sign that the device itself did not answer.",
+      "summary": {
+        "en": "{address} did not answer when {parameter} was written; the CCU marks it unreachable.",
+        "de": "{address} hat beim Schreiben von {parameter} nicht geantwortet; die CCU meldet das Gerät als nicht erreichbar."
+      },
+      "steps": [
+        {
+          "id": "check-device-battery",
+          "text": {
+            "en": "Check the battery or power supply of the device.",
+            "de": "Prüfe die Batterie oder die Stromversorgung des Geräts."
+          }
+        },
+        {
+          "id": "check-radio-range",
+          "text": {
+            "en": "Check the radio range between the CCU and the device.",
+            "de": "Prüfe die Funkreichweite zwischen der CCU und dem Gerät."
+          }
+        },
+        {
+          "id": "check-duty-cycle",
+          "text": {
+            "en": "Check the duty cycle of the CCU; a full duty cycle blocks sending.",
+            "de": "Prüfe den Duty Cycle der CCU; ein ausgeschöpfter Duty Cycle blockiert das Senden."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-config-pending": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "device",
+      "shared": [],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome ok, interface bidcos_rf, paramset master, config_pending true: rfd accepted the write but could not transfer it and sets CONFIG_PENDING instead of failing (rfd/RFChannel.cpp:79-84).",
+      "summary": {
+        "en": "The settings for {address} were accepted, but the device has not taken them yet.",
+        "de": "Die Einstellungen für {address} wurden angenommen, aber das Gerät hat sie noch nicht übernommen."
+      },
+      "steps": [
+        {
+          "id": "wake-device",
+          "text": {
+            "en": "Wake the device, for example by pressing its config button.",
+            "de": "Wecke das Gerät, zum Beispiel mit seiner Anlerntaste."
+          }
+        },
+        {
+          "id": "check-radio-range",
+          "text": {
+            "en": "Check the radio range between the CCU and the device.",
+            "de": "Prüfe die Funkreichweite zwischen der CCU und dem Gerät."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-queued-for-wakeup": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "none",
+      "shared": [],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome ok, interface bidcos_rf, paramset values, and the write waits for the device to wake up: rx_mode_sent is wakeup, or rx_mode_sent is none and device_rx_mode has the WAKEUP bit (8) without the BURST bit (2) (rfd/RFDevice.cpp:1861-1873, queued at rfd/RFPhysicalDataInterfaceCommand.cpp:235-237). A device with both bits uses a default receive mode the wire does not carry, so it raises no code.",
+      "summary": {
+        "en": "Writing {parameter} on {address} waits until the device next wakes up.",
+        "de": "Das Schreiben von {parameter} auf {address} wartet, bis das Gerät das nächste Mal aufwacht."
+      },
+      "steps": [
+        {
+          "id": "wait-for-wakeup",
+          "text": {
+            "en": "No action needed: the device fetches the command when it next wakes up.",
+            "de": "Nichts zu tun: das Gerät holt den Befehl ab, wenn es das nächste Mal aufwacht."
+          }
+        },
+        {
+          "id": "wake-device",
+          "text": {
+            "en": "Wake the device, for example by pressing its config button.",
+            "de": "Wecke das Gerät, zum Beispiel mit seiner Anlerntaste."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-unconfirmed": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "device",
+      "shared": [],
+      "likely": true,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome ok, confirmation unconfirmed, and neither command-config-pending nor command-queued-for-wakeup holds: the CCU accepted the write, but no event confirmed the new value before the optimistic window closed.",
+      "summary": {
+        "en": "{address} did not confirm the new value of {parameter}.",
+        "de": "{address} hat den neuen Wert von {parameter} nicht bestätigt."
+      },
+      "steps": [
+        {
+          "id": "check-device-state",
+          "text": {
+            "en": "Check on the device whether the command took effect.",
+            "de": "Prüfe am Gerät, ob der Befehl ausgeführt wurde."
+          }
+        },
+        {
+          "id": "check-radio-range",
+          "text": {
+            "en": "Check the radio range between the CCU and the device.",
+            "de": "Prüfe die Funkreichweite zwischen der CCU und dem Gerät."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-ccu-reported-error": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "ccu",
+      "shared": [
+        "device"
+      ],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome fault and no other command code holds. The CCU does not say why: rfd's -1 covers a wrong type, a missing acknowledgement, the duty cycle and a busy radio alike, and HmIP fault codes are not mapped.",
+      "summary": {
+        "en": "The CCU refused writing {parameter} on {address} with error {fault_code}: {fault_message}",
+        "de": "Die CCU hat das Schreiben von {parameter} auf {address} mit dem Fehler {fault_code} abgelehnt: {fault_message}"
+      },
+      "steps": [
+        {
+          "id": "check-ccu-log",
+          "text": {
+            "en": "Check the CCU's system log around the time of the error.",
+            "de": "Prüfe das Systemprotokoll der CCU um den Zeitpunkt des Fehlers."
+          }
+        },
+        {
+          "id": "check-device-state",
+          "text": {
+            "en": "Check on the device whether the command took effect.",
+            "de": "Prüfe am Gerät, ob der Befehl ausgeführt wurde."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter",
+        "fault_code",
+        "fault_message"
+      ]
+    },
+    "command-ccu-unreachable": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "environment",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome no_connection: no connection to the CCU could be made for the write.",
+      "summary": {
+        "en": "Writing {parameter} on {address} failed: {central} could not reach the CCU.",
+        "de": "Das Schreiben von {parameter} auf {address} ist fehlgeschlagen: {central} hat die CCU nicht erreicht."
+      },
+      "steps": [
+        {
+          "id": "see-reachability",
+          "text": {
+            "en": "Look at the reachability diagnosis of {central}; it names the cause.",
+            "de": "Sieh dir die Erreichbarkeitsdiagnose von {central} an; sie nennt die Ursache."
+          }
+        },
+        {
+          "id": "retry-command",
+          "text": {
+            "en": "Send the command again once the CCU is reachable.",
+            "de": "Sende den Befehl erneut, sobald die CCU erreichbar ist."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-reply-lost": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "environment",
+      "shared": [],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome reply_lost: the request was sent, but the connection broke before the reply arrived, so whether the CCU carried out the write is unknown.",
+      "summary": {
+        "en": "The reply to writing {parameter} on {address} was lost; the command may or may not have been carried out.",
+        "de": "Die Antwort auf das Schreiben von {parameter} auf {address} ging verloren; der Befehl wurde vielleicht ausgeführt."
+      },
+      "steps": [
+        {
+          "id": "check-device-state",
+          "text": {
+            "en": "Check on the device whether the command took effect.",
+            "de": "Prüfe am Gerät, ob der Befehl ausgeführt wurde."
+          }
+        },
+        {
+          "id": "check-network-path",
+          "text": {
+            "en": "Check the network path between this host and the CCU.",
+            "de": "Prüfe den Netzwerkweg zwischen diesem Host und der CCU."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-timeout": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "environment",
+      "shared": [
+        "ccu"
+      ],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome timeout: the CCU did not answer the write in time.",
+      "summary": {
+        "en": "The CCU did not answer in time when {parameter} was written on {address}.",
+        "de": "Die CCU hat beim Schreiben von {parameter} auf {address} nicht rechtzeitig geantwortet."
+      },
+      "steps": [
+        {
+          "id": "check-ccu-load",
+          "text": {
+            "en": "Check the CCU's load; a busy CCU answers late.",
+            "de": "Prüfe die Auslastung der CCU; eine ausgelastete CCU antwortet spät."
+          }
+        },
+        {
+          "id": "check-device-state",
+          "text": {
+            "en": "Check on the device whether the command took effect.",
+            "de": "Prüfe am Gerät, ob der Befehl ausgeführt wurde."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-circuit-open": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "none",
+      "shared": [
+        "environment"
+      ],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome circuit_open: the write was not sent because calls to the interface are paused after repeated failures.",
+      "summary": {
+        "en": "Writing {parameter} on {address} was not sent: calls to {interface_id} are paused.",
+        "de": "Das Schreiben von {parameter} auf {address} wurde nicht gesendet: Aufrufe an {interface_id} sind pausiert."
+      },
+      "steps": [
+        {
+          "id": "see-reachability",
+          "text": {
+            "en": "Look at the reachability diagnosis of {central}; it names the cause.",
+            "de": "Sieh dir die Erreichbarkeitsdiagnose von {central} an; sie nennt die Ursache."
+          }
+        },
+        {
+          "id": "retry-command",
+          "text": {
+            "en": "Send the command again once the CCU is reachable.",
+            "de": "Sende den Befehl erneut, sobald die CCU erreichbar ist."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-shed": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "loom",
+      "shared": [],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome shed: the write never left the daemon, because a newer write replaced it, the queue was full or the throttle was closed.",
+      "summary": {
+        "en": "Writing {parameter} on {address} was dropped before it was sent.",
+        "de": "Das Schreiben von {parameter} auf {address} wurde verworfen, bevor es gesendet wurde."
+      },
+      "steps": [
+        {
+          "id": "check-command-rate",
+          "text": {
+            "en": "Check whether an automation sends commands to this device in quick succession.",
+            "de": "Prüfe, ob eine Automatisierung in schneller Folge Befehle an dieses Gerät sendet."
+          }
+        },
+        {
+          "id": "retry-command",
+          "text": {
+            "en": "Send the command again once the CCU is reachable.",
+            "de": "Sende den Befehl erneut, sobald die CCU erreichbar ist."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
+      ]
+    },
+    "command-permission-denied": {
+      "kinds": [
+        "command"
+      ],
+      "responsibility": "user",
+      "shared": [],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "outcome permission_denied: the CCU's access tier does not allow the write.",
+      "summary": {
+        "en": "Writing {parameter} on {address} is not permitted for the account {central} uses.",
+        "de": "Das Schreiben von {parameter} auf {address} ist für das Konto, das {central} nutzt, nicht erlaubt."
+      },
+      "steps": [
+        {
+          "id": "check-ccu-account",
+          "text": {
+            "en": "Check the permissions of the account in the CCU's user management.",
+            "de": "Prüfe die Rechte des Kontos in der Benutzerverwaltung der CCU."
+          }
+        }
+      ],
+      "placeholders": [
+        "central",
+        "interface_id",
+        "address",
+        "parameter"
       ]
     }
   },

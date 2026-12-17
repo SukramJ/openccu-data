@@ -48,6 +48,7 @@
         "learn_more_url",
         "parent",
         "origin",
+        "signal",
         "summary",
         "steps",
         "placeholders"
@@ -62,6 +63,11 @@
         "learn_more_url": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^https://" }] },
         "parent": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/code" }] },
         "origin": { "enum": ["both", "loom", "direct"] },
+        "signal": {
+          "description": "How a producer detects the code: the condition on the kind's signal record (schemas/diagnosis_fixture.schema.json), with the firmware line where the CCU states it. English, for maintainers; never shown to users.",
+          "type": "string",
+          "minLength": 1
+        },
         "summary": { "$ref": "#/$defs/text" },
         "steps": {
           "type": "array",

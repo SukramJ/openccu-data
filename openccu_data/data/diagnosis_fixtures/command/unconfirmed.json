@@ -1,0 +1,19 @@
+{
+  "name": "write accepted, never confirmed",
+  "signals": {
+    "outcome": "ok",
+    "fault_code": null,
+    "interface": "bidcos_rf",
+    "method": "set_value",
+    "paramset": "values",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": false,
+    "confirmation": "unconfirmed"
+  },
+  "expect": {
+    "code": "command-unconfirmed",
+    "responsibility": "device"
+  }
+}

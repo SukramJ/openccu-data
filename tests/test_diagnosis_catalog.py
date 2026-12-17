@@ -47,14 +47,37 @@ FIRST_WAVE = {
     "cancelled",
     "internal",
 }
-# Concept §2.4: no signal yet, so no code (ADR 0098 point 5, no reserved codes).
+# Kind command (openccu-data#66, openccu-loom concept notes/concepts/command-diagnosis-concept.md
+# §2.2): only codes with a detectable signal.
+COMMAND = {
+    "command-target-unknown",
+    "command-paramset-unknown",
+    "command-parameter-unknown",
+    "command-device-not-answering",
+    "command-config-pending",
+    "command-queued-for-wakeup",
+    "command-unconfirmed",
+    "command-ccu-reported-error",
+    "command-ccu-unreachable",
+    "command-reply-lost",
+    "command-timeout",
+    "command-circuit-open",
+    "command-shed",
+    "command-permission-denied",
+}
+# No signal yet, so no code (ADR 0098 point 5, no reserved codes).
 CANDIDATES = {
     "callback-host-not-local",
     "callback-source-refused",
     "callback-shared-registration",
     "interface-not-running",
     "tls-failed",
+    "command-duty-cycle",
+    "command-radio-busy",
+    "command-value-invalid",
 }
+# Each fixture directory is validated against its own signal record.
+RECORD_OF_KIND = {"ccu-reachability": "ccu_reachability_signals", "command": "command_signals"}
 
 
 def _validator(name: str) -> Draft202012Validator:
@@ -72,12 +95,24 @@ def test_catalog_conforms_to_schema() -> None:
 
 
 def test_fixtures_conform_to_schema() -> None:
-    """Every shipped fixture validates against the fixture schema."""
+    """Every shipped fixture validates against the fixture schema, and its signals against its kind's record."""
+    schema = json.loads((SCHEMAS / "diagnosis_fixture.schema.json").read_text(encoding="utf-8"))
     validator = _validator("diagnosis_fixture.schema.json")
     files = sorted((DATA / "diagnosis_fixtures").glob("*/*.json"))
     assert files
+    assert {p.parent.name for p in files} == set(RECORD_OF_KIND)
     for path in files:
-        validator.validate(json.loads(path.read_text(encoding="utf-8")))
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        validator.validate(doc)
+        record = {**schema["$defs"][RECORD_OF_KIND[path.parent.name]], "$defs": schema["$defs"]}
+        Draft202012Validator(record).validate(doc["signals"])
+
+
+def test_command_fault_code_only_with_a_fault() -> None:
+    """A command record carries a fault code exactly when the CCU answered with a fault."""
+    for fixture in diagnosis_fixtures():
+        if fixture.kind == "command":
+            assert (fixture.signals["outcome"] == "fault") == (fixture.signals["fault_code"] is not None), fixture.file
 
 
 def test_redaction_rules_conform_to_schema() -> None:
@@ -96,13 +131,22 @@ def test_catalog_loads_and_is_cached() -> None:
     assert set(catalog.fallback_summary) == LANGUAGES
 
 
-def test_first_wave_seeded_as_loom_without_candidates() -> None:
-    """The catalogue holds exactly the first wave, each as origin loom, and no candidate."""
+def test_codes_seeded_as_loom_without_candidates() -> None:
+    """The catalogue holds the first wave and the command codes, each as origin loom, and no candidate."""
     catalog = diagnosis_catalog()
-    assert set(catalog.codes) == FIRST_WAVE
+    assert set(catalog.codes) == FIRST_WAVE | COMMAND
     assert not set(catalog.codes) & CANDIDATES
     assert {d.origin for d in catalog.codes.values()} == {"loom"}
-    assert all(d.kinds[0] == "ccu-reachability" for d in catalog.codes.values())
+    assert all(catalog.codes[c].kinds == ("ccu-reachability",) for c in FIRST_WAVE)
+    assert all(catalog.codes[c].kinds == ("command",) for c in COMMAND)
+
+
+def test_every_code_names_its_signal() -> None:
+    """Every code states how it is detected; a command code built on a fault names its firmware line."""
+    codes = diagnosis_catalog().codes
+    assert all(d.signal for d in codes.values())
+    for code in ("command-target-unknown", "command-paramset-unknown", "command-parameter-unknown"):
+        assert re.search(r"\b(rfd|hs485d)/\w+\.cpp:\d+", codes[code].signal), code
 
 
 def test_seed_attributes() -> None:
@@ -110,7 +154,7 @@ def test_seed_attributes() -> None:
     codes = diagnosis_catalog().codes
     assert codes["ccu-auth-refused"].action == "reauth"
     assert [c for c, d in codes.items() if d.action is not None] == ["ccu-auth-refused"]
-    assert [c for c, d in codes.items() if d.likely] == ["callback-unreachable-from-ccu"]
+    assert [c for c in sorted(FIRST_WAVE) if codes[c].likely] == ["callback-unreachable-from-ccu"]
     assert (codes["ccu-booting"].responsibility, codes["ccu-booting"].shared) == ("none", ("ccu",))
     assert (codes["callback-port-unavailable"].responsibility, codes["callback-port-unavailable"].shared) == (
         "environment",
@@ -118,6 +162,7 @@ def test_seed_attributes() -> None:
     )
     assert codes["recovery-exhausted"].responsibility == "open"
     assert codes["internal"].responsibility == "loom"
+    assert [c for c in sorted(COMMAND) if codes[c].likely] == ["command-device-not-answering", "command-unconfirmed"]
 
 
 def test_texts_use_only_declared_placeholders() -> None:
@@ -286,6 +331,8 @@ def _mutated(mutate: Callable[[dict[str, Any]], Any], raw: dict[str, Any]) -> di
         (lambda r: r["codes"]["internal"]["steps"].append(r["codes"]["internal"]["steps"][0]), "duplicate step"),
         (lambda r: r["codes"]["internal"].update(severity="info"), "severity"),
         (lambda r: r["codes"]["internal"].update(origin="aiohomematic"), "origin"),
+        (lambda r: r["codes"]["internal"].pop("signal"), "signal"),
+        (lambda r: r["codes"]["internal"].update(signal=" "), "signal"),
         (lambda r: r["codes"]["internal"].update(action="restart"), "action"),
         (lambda r: r["codes"]["ccu-booting"].update(shared=["none"]), "shared"),
         (lambda r: r["codes"]["internal"].update(steps=[]), "at least one step"),

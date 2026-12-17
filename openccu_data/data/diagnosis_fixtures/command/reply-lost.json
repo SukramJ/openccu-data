@@ -1,0 +1,19 @@
+{
+  "name": "reply lost",
+  "signals": {
+    "outcome": "reply_lost",
+    "fault_code": null,
+    "interface": "bidcos_rf",
+    "method": "set_value",
+    "paramset": "values",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": false,
+    "confirmation": "none"
+  },
+  "expect": {
+    "code": "command-reply-lost",
+    "responsibility": "environment"
+  }
+}

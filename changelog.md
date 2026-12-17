@@ -1,3 +1,26 @@
+# Version 2026.12.5 (2026-12-17)
+
+## What's Changed
+
+### Added
+
+- **Diagnosis kind `command`** (openccu-data#66, openccu-loom #1283): fourteen codes for the
+  outcome of one write — target, paramset or parameter unknown, device not answering, config
+  pending, queued for wake-up, unconfirmed, CCU-reported error, CCU unreachable, reply lost,
+  timeout, circuit open, shed, permission denied — with en/de summary and steps. Only codes with
+  a detectable signal enter; a fault code is mapped only where rfd or hs485d states its meaning,
+  so every HmIP fault stays `command-ccu-reported-error`. Duty cycle, a busy radio and an invalid
+  value stay candidates.
+- Signal record v1 of `command` in the fixture schema and one fixture per code, plus the records
+  that separate -5 after an unsupported receive mode, -1 on a reachable device, an HmIP -2 and a
+  device with both BURST and WAKEUP.
+
+### Changed
+
+- **Every catalogue code names its `signal`** — the condition on its kind's signal record, with
+  the firmware line where the CCU states it. The field is required; the thirteen
+  `ccu-reachability` codes carry theirs.
+
 # Version 2026.12.4 (2026-12-17)
 
 ## What's Changed

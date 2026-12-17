@@ -1,0 +1,19 @@
+{
+  "name": "fault -2 on a BidCos-Wired write",
+  "signals": {
+    "outcome": "fault",
+    "fault_code": -2,
+    "interface": "bidcos_wired",
+    "method": "set_value",
+    "paramset": "values",
+    "rx_mode_sent": "none",
+    "device_rx_mode": 1,
+    "unreach": false,
+    "config_pending": false,
+    "confirmation": "none"
+  },
+  "expect": {
+    "code": "command-target-unknown",
+    "responsibility": "user"
+  }
+}

@@ -25,7 +25,25 @@
     "circuit-open": ["see-first-cause", "wait-for-retry"],
     "recovery-exhausted": ["see-first-cause", "reconnect"],
     "cancelled": ["no-action"],
-    "internal": ["report-issue"]
+    "internal": ["report-issue"],
+    "command-target-unknown": ["check-device-paired", "reload-devices"],
+    "command-paramset-unknown": ["reload-device-description", "report-issue"],
+    "command-parameter-unknown": ["reload-device-description", "report-issue"],
+    "command-device-not-answering": [
+      "check-device-battery",
+      "check-radio-range",
+      "check-duty-cycle"
+    ],
+    "command-config-pending": ["wake-device", "check-radio-range"],
+    "command-queued-for-wakeup": ["wait-for-wakeup", "wake-device"],
+    "command-unconfirmed": ["check-device-state", "check-radio-range"],
+    "command-ccu-reported-error": ["check-ccu-log", "check-device-state"],
+    "command-ccu-unreachable": ["see-reachability", "retry-command"],
+    "command-reply-lost": ["check-device-state", "check-network-path"],
+    "command-timeout": ["check-ccu-load", "check-device-state"],
+    "command-circuit-open": ["see-reachability", "retry-command"],
+    "command-shed": ["check-command-rate", "retry-command"],
+    "command-permission-denied": ["check-ccu-account"]
   },
   "retired": {}
 }
