@@ -1,3 +1,20 @@
+# Version 2026.12.4 (2026-12-17)
+
+## What's Changed
+
+### Added
+
+- **Backend-neutral diagnosis object** (openccu-loom ADR 0098 point 8). New module
+  `openccu_data.diagnosis` with `DiagnosisObject` (key, code, parent chain, kind, severity,
+  responsibility, shared, likely, scope, placeholders, report id, state, since) and
+  `DiagnosisScope`, read from and written to openccu-loom's wire form (`from_wire` / `to_wire`,
+  the item of `GET /api/v1/diagnoses` and the payload of `diagnosis.changed`). The type lives
+  here, next to the catalogue, so homematicip_local reads one object whichever backend
+  produced it.
+- `DiagnosisSet`, the open set a consumer reconciles against: `replace` takes a full snapshot
+  and reports a key that left the set as `cleared` (a change missed while disconnected heals
+  there); `apply` takes one change, where a code change on the same key replaces the code.
+
 # Version 2026.12.3 (2026-12-16)
 
 ## What's Changed
