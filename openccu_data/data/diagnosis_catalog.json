@@ -595,8 +595,8 @@
         {
           "id": "check-callback-allowlist",
           "text": {
-            "en": "Add the CCU's address to the allowed callback sources, or empty the list to accept every source.",
-            "de": "Trage die Adresse der CCU in die erlaubten Callback-Quellen ein, oder leere die Liste, um jede Quelle anzunehmen."
+            "en": "Make sure the CCU's callbacks come from an address the allowed callback sources accept (its configured host), or turn the source restriction off.",
+            "de": "Stelle sicher, dass die Callbacks der CCU von einer Adresse kommen, die die erlaubten Callback-Quellen annehmen (ihr konfigurierter Host), oder schalte die Quellen-Beschränkung ab."
           }
         }
       ],

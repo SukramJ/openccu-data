@@ -1,3 +1,16 @@
+# Version 2026.12.8 (2026-12-19)
+
+## What's Changed
+
+### Changed
+
+- **Step `check-callback-allowlist` of `callback-source-refused` fits a switch as well as a list**
+  (openccu-data#73). The text asked to add the CCU's address to the allowed callback sources or to
+  empty the list; a consumer whose allow-list is a switch derived from the configured CCU hosts
+  (openccu-loom `callback.restrict_source_ips`) has no list to edit. It now asks to make sure the
+  callbacks come from an address the allowed sources accept, or to turn the restriction off. The
+  step id is unchanged.
+
 # Version 2026.12.7 (2026-12-19)
 
 ## What's Changed
