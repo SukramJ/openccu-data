@@ -1,3 +1,22 @@
+# Version 2026.12.6 (2026-12-19)
+
+## What's Changed
+
+### Added
+
+- **Diagnosis code `call-retry-exhausted`** (openccu-data#69, openccu-loom #1289): a call that
+  failed on its last allowed retry attempt while the connection itself is healthy — the case the
+  incident journal recorded as `retry_exhausted` and no other code covered. Kind
+  `ccu-reachability`, severity warning, responsibility open, placeholders `interface_id` and
+  `method`. It ranks below every `failure_reason` code and above the two codes from a connection
+  whose calls still succeed (`ccu-reported-error`, `callback-unreachable-from-ccu`).
+
+### Changed
+
+- **Signal record v1 of `ccu-reachability` gains `retry_exhausted_method`**: the method of the
+  newest call that exhausted its retries, `null` once a call of that method succeeds on the
+  interface. Every fixture of the kind carries it; three new fixtures pin the code and its rank.
+
 # Version 2026.12.5 (2026-12-17)
 
 ## What's Changed

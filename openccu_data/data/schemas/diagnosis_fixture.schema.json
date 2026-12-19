@@ -41,7 +41,8 @@
         "listener_bound",
         "advertised_host",
         "ccu_error",
-        "stop"
+        "stop",
+        "retry_exhausted_method"
       ],
       "properties": {
         "failure_reason": {
@@ -84,6 +85,10 @@
         "stop": {
           "description": "Why the connection was stopped on purpose, or null.",
           "oneOf": [{ "type": "null" }, { "enum": ["operator", "central_removed"] }]
+        },
+        "retry_exhausted_method": {
+          "description": "Method of the newest call on this interface that failed on its last allowed retry attempt; null when there was none or a call of that method has succeeded on the interface since.",
+          "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
         }
       },
       "additionalProperties": false
