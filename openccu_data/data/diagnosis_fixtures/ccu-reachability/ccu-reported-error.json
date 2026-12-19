@@ -11,7 +11,8 @@
       "code": -1,
       "message": "fixture message"
     },
-    "stop": null
+    "stop": null,
+    "retry_exhausted_method": null
   },
   "expect": {
     "code": "ccu-reported-error",

@@ -8,7 +8,8 @@
     "listener_bound": true,
     "advertised_host": "192.0.2.10",
     "ccu_error": null,
-    "stop": null
+    "stop": null,
+    "retry_exhausted_method": null
   },
   "expect": {
     "code": "ccu-booting",

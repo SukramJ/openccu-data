@@ -1,0 +1,18 @@
+{
+  "name": "a timeout explains the exhausted call",
+  "signals": {
+    "failure_reason": "timeout",
+    "rega_marker": "serving",
+    "init": "accepted",
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null,
+    "retry_exhausted_method": "getParamset"
+  },
+  "expect": {
+    "code": "ccu-not-answering",
+    "responsibility": "ccu"
+  }
+}
