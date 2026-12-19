@@ -47,6 +47,8 @@ FIRST_WAVE = {
     "cancelled",
     "internal",
     "call-retry-exhausted",
+    "callback-source-refused",
+    "callback-shared-registration",
 }
 # Kind command (openccu-data#66, openccu-loom concept notes/concepts/command-diagnosis-concept.md
 # §2.2): only codes with a detectable signal.
@@ -69,8 +71,6 @@ COMMAND = {
 # No signal yet, so no code (ADR 0098 point 5, no reserved codes).
 CANDIDATES = {
     "callback-host-not-local",
-    "callback-source-refused",
-    "callback-shared-registration",
     "interface-not-running",
     "tls-failed",
     "command-duty-cycle",
