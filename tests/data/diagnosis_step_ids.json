@@ -27,6 +27,8 @@
     "cancelled": ["no-action"],
     "internal": ["report-issue"],
     "call-retry-exhausted": ["see-first-cause", "check-call-target"],
+    "callback-source-refused": ["check-callback-allowlist"],
+    "callback-shared-registration": ["find-second-client"],
     "command-target-unknown": ["check-device-paired", "reload-devices"],
     "command-paramset-unknown": ["reload-device-description", "report-issue"],
     "command-parameter-unknown": ["reload-device-description", "report-issue"],

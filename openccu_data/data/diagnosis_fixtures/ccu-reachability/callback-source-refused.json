@@ -1,0 +1,23 @@
+{
+  "name": "the CCU host refused by the allowed callback sources",
+  "signals": {
+    "failure_reason": "none",
+    "rega_marker": "serving",
+    "init": "accepted",
+    "pong_missed": 0,
+    "listener_bound": true,
+    "advertised_host": "192.0.2.10",
+    "ccu_error": null,
+    "stop": null,
+    "retry_exhausted_method": null,
+    "callback_refused": {
+      "listener": "xmlrpc",
+      "count": 3
+    },
+    "pong_unasked_not_owed": 0
+  },
+  "expect": {
+    "code": "callback-source-refused",
+    "responsibility": "user"
+  }
+}

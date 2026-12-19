@@ -9,7 +9,9 @@
     "advertised_host": "192.0.2.10",
     "ccu_error": null,
     "stop": null,
-    "retry_exhausted_method": null
+    "retry_exhausted_method": null,
+    "callback_refused": null,
+    "pong_unasked_not_owed": 0
   },
   "expect": {
     "code": "callback-unreachable-from-ccu",

@@ -330,6 +330,38 @@
         "advertised_host"
       ]
     },
+    "callback-shared-registration": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "environment",
+      "shared": [
+        "user"
+      ],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "pong_unasked_not_owed is 2 or more: since the interface last registered, at least two PONGs carried its own interface id while no ping of it was owed. One alone is not enough: a PONG of an earlier run's ping still queued at the process produces it too.",
+      "summary": {
+        "en": "Another client is registered at the CCU under the interface id {interface_id}.",
+        "de": "Ein anderer Client ist unter der Interface-ID {interface_id} an der CCU registriert."
+      },
+      "steps": [
+        {
+          "id": "find-second-client",
+          "text": {
+            "en": "Find the other client using {interface_id} (a second instance, a backup or another integration) and give each its own interface id.",
+            "de": "Finde den anderen Client, der {interface_id} nutzt (eine zweite Instanz, eine Sicherung oder eine andere Integration), und gib jedem eine eigene Interface-ID."
+          }
+        }
+      ],
+      "placeholders": [
+        "interface_id"
+      ]
+    },
     "ccu-reported-error": {
       "kinds": [
         "ccu-reachability"
@@ -538,6 +570,39 @@
       "placeholders": [
         "interface_id",
         "method"
+      ]
+    },
+    "callback-source-refused": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "user",
+      "shared": [
+        "loom"
+      ],
+      "likely": false,
+      "severity": "error",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "callback_refused is not null: the allowed callback sources refused a connection whose peer is the central's CCU host on that listener, and no callback of the CCU has been accepted on it since. Refused peers at other addresses are not counted.",
+      "summary": {
+        "en": "The allowed callback sources refuse the callbacks of {interface_id} on the {listener} listener.",
+        "de": "Die erlaubten Callback-Quellen weisen die Callbacks von {interface_id} am {listener}-Listener ab."
+      },
+      "steps": [
+        {
+          "id": "check-callback-allowlist",
+          "text": {
+            "en": "Add the CCU's address to the allowed callback sources, or empty the list to accept every source.",
+            "de": "Trage die Adresse der CCU in die erlaubten Callback-Quellen ein, oder leere die Liste, um jede Quelle anzunehmen."
+          }
+        }
+      ],
+      "placeholders": [
+        "interface_id",
+        "listener"
       ]
     },
     "command-target-unknown": {

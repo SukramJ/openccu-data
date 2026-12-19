@@ -42,7 +42,9 @@
         "advertised_host",
         "ccu_error",
         "stop",
-        "retry_exhausted_method"
+        "retry_exhausted_method",
+        "callback_refused",
+        "pong_unasked_not_owed"
       ],
       "properties": {
         "failure_reason": {
@@ -89,6 +91,26 @@
         "retry_exhausted_method": {
           "description": "Method of the newest call on this interface that failed on its last allowed retry attempt; null when there was none or a call of that method has succeeded on the interface since.",
           "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
+        },
+        "callback_refused": {
+          "description": "Refusals by the allowed callback sources of a peer that is the central's CCU host, on the listener of the latest one; null when there was none or a callback of the CCU has been accepted on that listener since.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["listener", "count"],
+              "properties": {
+                "listener": { "enum": ["xmlrpc", "binrpc"] },
+                "count": { "type": "integer", "minimum": 1 }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "pong_unasked_not_owed": {
+          "description": "PONGs carrying this interface's own id while no ping of it was owed, since the interface last registered.",
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false

@@ -12,7 +12,9 @@
       "message": "fixture message"
     },
     "stop": null,
-    "retry_exhausted_method": null
+    "retry_exhausted_method": null,
+    "callback_refused": null,
+    "pong_unasked_not_owed": 0
   },
   "expect": {
     "code": "ccu-reported-error",

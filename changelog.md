@@ -1,3 +1,27 @@
+# Version 2026.12.7 (2026-12-19)
+
+## What's Changed
+
+### Added
+
+- **Diagnosis code `callback-source-refused`** (openccu-data#71): the allowed callback sources
+  refuse the CCU's own callbacks on a listener. Kind `ccu-reachability`, severity error,
+  responsibility user (the allow-list is the operator's configuration), placeholders
+  `interface_id` and `listener`. It ranks below `call-retry-exhausted` and above
+  `ccu-reported-error` and `callback-unreachable-from-ccu`, whose overdue PONGs it explains.
+- **Diagnosis code `callback-shared-registration`** (openccu-data#71): at least two PONGs carried
+  the interface's own id while no ping of it was owed, the trace of a second client registered
+  under the same id. Severity warning, responsibility environment, placeholder `interface_id`.
+  One such PONG is not enough, since a PONG of an earlier run's ping produces it too. It ranks
+  last.
+
+### Changed
+
+- **Signal record v1 of `ccu-reachability` gains `callback_refused` and
+  `pong_unasked_not_owed`**, both read from go-hmrpc v0.2.14 (`receiver.Config.OnPeerRefused`,
+  `ccu.PongUnasked` of kind `UnaskedNotOwed`). Every fixture of the kind carries them; six new
+  fixtures pin both codes, the threshold and their rank.
+
 # Version 2026.12.6 (2026-12-19)
 
 ## What's Changed
