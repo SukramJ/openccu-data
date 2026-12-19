@@ -499,6 +499,47 @@
         "central"
       ]
     },
+    "call-retry-exhausted": {
+      "kinds": [
+        "ccu-reachability"
+      ],
+      "responsibility": "open",
+      "shared": [
+        "ccu",
+        "environment"
+      ],
+      "likely": false,
+      "severity": "warning",
+      "action": null,
+      "learn_more_url": null,
+      "parent": null,
+      "origin": "loom",
+      "signal": "retry_exhausted_method is not null: a call of that method failed on its last allowed attempt, and no call of it has succeeded on the interface since.",
+      "summary": {
+        "en": "Calls of {method} to {interface_id} fail even after every retry.",
+        "de": "Aufrufe von {method} an {interface_id} schlagen auch nach allen Wiederholungen fehl."
+      },
+      "steps": [
+        {
+          "id": "see-first-cause",
+          "text": {
+            "en": "Look at the failed call in the evidence; its error names what the CCU answered.",
+            "de": "Sieh dir den fehlgeschlagenen Aufruf in den Belegen an; sein Fehler nennt die Antwort der CCU."
+          }
+        },
+        {
+          "id": "check-call-target",
+          "text": {
+            "en": "Check that the device or channel the call addresses still exists on the CCU.",
+            "de": "Prüfe, ob das Gerät oder der Kanal, den der Aufruf anspricht, auf der CCU noch existiert."
+          }
+        }
+      ],
+      "placeholders": [
+        "interface_id",
+        "method"
+      ]
+    },
     "command-target-unknown": {
       "kinds": [
         "command"

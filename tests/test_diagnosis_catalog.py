@@ -46,6 +46,7 @@ FIRST_WAVE = {
     "recovery-exhausted",
     "cancelled",
     "internal",
+    "call-retry-exhausted",
 }
 # Kind command (openccu-data#66, openccu-loom concept notes/concepts/command-diagnosis-concept.md
 # §2.2): only codes with a detectable signal.

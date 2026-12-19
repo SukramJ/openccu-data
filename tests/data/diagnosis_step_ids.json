@@ -26,6 +26,7 @@
     "recovery-exhausted": ["see-first-cause", "reconnect"],
     "cancelled": ["no-action"],
     "internal": ["report-issue"],
+    "call-retry-exhausted": ["see-first-cause", "check-call-target"],
     "command-target-unknown": ["check-device-paired", "reload-devices"],
     "command-paramset-unknown": ["reload-device-description", "report-issue"],
     "command-parameter-unknown": ["reload-device-description", "report-issue"],
