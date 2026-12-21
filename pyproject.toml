@@ -9,7 +9,7 @@ license     = {text = "MIT License"}
 description = "Extract and distribute Homematic CCU/OpenCCU configuration metadata (translations, easymodes, link profiles)."
 readme      = "README.md"
 authors     = [
-    {name = "SukramJ", email = "sukramj@icloud.com"},
+    {name = "SukramJ", email = "me@sukramj.dev"},
 ]
 keywords    = ["home", "automation", "homematic", "ccu", "openccu", "openccu-base", "easymode"]
 classifiers = [
