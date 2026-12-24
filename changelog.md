@@ -1,3 +1,13 @@
+# Version 2026.12.9 (2026-12-24)
+
+## What's Changed
+
+### Changed
+
+- **The condition of `hub.sysvars.push` names the OpenCCU release** instead of a nightly build:
+  the `ValueChange.*` methods of the JSON-RPC API are part of OpenCCU 3.89.16.20261223. The
+  requirement itself stays the capability `valuechange`.
+
 # Version 2026.12.8 (2026-12-19)
 
 ## What's Changed
