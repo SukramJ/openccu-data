@@ -141,8 +141,8 @@
               "kind": "capability",
               "value": "valuechange",
               "note": {
-                "en": "OpenCCU nightly since 3.89.14.20261204",
-                "de": "OpenCCU nightly seit 3.89.14.20261204"
+                "en": "OpenCCU 3.89.16.20261223 or newer",
+                "de": "OpenCCU ab 3.89.16.20261223"
               }
             }
           ]
@@ -154,8 +154,8 @@
               "kind": "capability",
               "value": "valuechange",
               "note": {
-                "en": "OpenCCU nightly since 3.89.14.20261204",
-                "de": "OpenCCU nightly seit 3.89.14.20261204"
+                "en": "OpenCCU 3.89.16.20261223 or newer",
+                "de": "OpenCCU ab 3.89.16.20261223"
               }
             }
           ]
@@ -176,8 +176,8 @@
               "kind": "capability",
               "value": "valuechange",
               "note": {
-                "en": "OpenCCU nightly since 3.89.14.20261204",
-                "de": "OpenCCU nightly seit 3.89.14.20261204"
+                "en": "OpenCCU 3.89.16.20261223 or newer",
+                "de": "OpenCCU ab 3.89.16.20261223"
               }
             }
           ]
@@ -189,8 +189,8 @@
               "kind": "capability",
               "value": "valuechange",
               "note": {
-                "en": "OpenCCU nightly since 3.89.14.20261204",
-                "de": "OpenCCU nightly seit 3.89.14.20261204"
+                "en": "OpenCCU 3.89.16.20261223 or newer",
+                "de": "OpenCCU ab 3.89.16.20261223"
               }
             }
           ]
