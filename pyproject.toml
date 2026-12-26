@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name        = "openccu-data"
 dynamic     = ["version"]
-license     = {text = "MIT License"}
+license     = "MIT AND LicenseRef-HMSL-2.0"
+license-files = ["LICENSE", "NOTICE.md", "licenses/*.txt"]
 description = "Extract and distribute Homematic CCU/OpenCCU configuration metadata (translations, easymodes, link profiles)."
 readme      = "README.md"
 authors     = [
@@ -15,7 +16,6 @@ keywords    = ["home", "automation", "homematic", "ccu", "openccu", "openccu-bas
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Natural Language :: German",
     "Operating System :: OS Independent",

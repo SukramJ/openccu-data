@@ -279,7 +279,8 @@ for the rules that apply.
 
 - **Code**: [MIT](./LICENSE).
 - **Data artifacts** under `openccu_data/data/`: derivative of OpenCCU-Base/OpenCCU
-  and subject to the EQ-3 license (see [NOTICE.md](./NOTICE.md)). The curated
+  and under the Homematic Software License 2.0 of eQ-3
+  ([text](./licenses/HMSL-2.0.txt), see [NOTICE.md](./NOTICE.md)). The curated
   `translation_custom/` overrides are MIT.
 
 "Homematic" and "HomematicIP" are trademarks of eQ-3 AG. This project is not
