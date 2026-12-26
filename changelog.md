@@ -7,6 +7,9 @@
 - **The condition of `hub.sysvars.push` names the OpenCCU release** instead of a nightly build:
   the `ValueChange.*` methods of the JSON-RPC API are part of OpenCCU 3.89.16.20261223. The
   requirement itself stays the capability `valuechange`.
+- **The package carries the text of the Homematic Software License 2.0**, which covers the extracted
+  data, and its metadata names both licences (`MIT AND LicenseRef-HMSL-2.0`). `NOTICE.md` states the
+  conditions of that licence instead of a summary.
 
 # Version 2026.12.8 (2026-12-19)
 
