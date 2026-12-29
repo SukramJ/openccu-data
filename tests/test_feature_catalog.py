@@ -42,6 +42,7 @@ LOOM_FEATURE_KEYS = (
     "device.configure",
     "device.admin",
     "device.firmware_update",
+    "device.firmware_files",
     "device.communication_test",
     "device.rename",
     "taxonomy.read",
@@ -134,6 +135,16 @@ def test_loom_tables_mirrored() -> None:
     assert sysvars is not None
     kinds = [r.kind for r in sysvars.cell(variant="openccu_lite", path="loom").requires]
     assert kinds == ["addon", "scope"]
+
+
+def test_firmware_files_only_through_loom_on_a_ccu() -> None:
+    """The files are managed through the CCU; openccu-lite does it on its own page."""
+    feature = feature_catalog().get(key="device.firmware_files")
+    assert feature is not None
+    for variant in ("ccu", "openccu", "openccu_ha_app"):
+        assert feature.cell(variant=variant, path="loom").status == "supported"
+        assert feature.cell(variant=variant, path="direct").status == "unsupported"
+    assert feature.cell(variant="openccu_lite", path="loom").status == "unsupported"
 
 
 def test_unreachable_cell_raises() -> None:

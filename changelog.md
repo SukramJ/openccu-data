@@ -2,6 +2,12 @@
 
 ## What's Changed
 
+### Added
+
+- **Feature `device.firmware_files`** in the feature catalogue: list, upload and delete the device
+  firmware files stored on a CCU. openccu-loom offers it on a CCU; openccu-lite manages these files
+  on its own page, and a direct connection does not have it.
+
 ### Changed
 
 - **The condition of `hub.sysvars.push` names the OpenCCU release** instead of a nightly build:
