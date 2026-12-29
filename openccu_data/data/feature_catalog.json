@@ -1112,6 +1112,45 @@
       }
     },
     {
+      "key": "device.firmware_files",
+      "group": "device",
+      "origin": "loom",
+      "delivery": "on_demand",
+      "name": {
+        "en": "Device firmware files",
+        "de": "Geräte-Firmwaredateien"
+      },
+      "support": {
+        "ccu/direct": {
+          "status": "unsupported"
+        },
+        "openccu/direct": {
+          "status": "unsupported"
+        },
+        "openccu_ha_app/direct": {
+          "status": "unsupported"
+        },
+        "ccu_jack/direct": {
+          "status": "unsupported"
+        },
+        "homegear/direct": {
+          "status": "unsupported"
+        },
+        "ccu/loom": {
+          "status": "supported"
+        },
+        "openccu/loom": {
+          "status": "supported"
+        },
+        "openccu_ha_app/loom": {
+          "status": "supported"
+        },
+        "openccu_lite/loom": {
+          "status": "unsupported"
+        }
+      }
+    },
+    {
       "key": "device.communication_test",
       "group": "device",
       "origin": "loom",
