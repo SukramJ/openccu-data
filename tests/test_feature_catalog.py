@@ -137,12 +137,14 @@ def test_loom_tables_mirrored() -> None:
     assert kinds == ["addon", "scope"]
 
 
-def test_firmware_files_only_through_loom_on_a_ccu() -> None:
+def test_firmware_files_on_every_ccu() -> None:
     """The files are managed through the CCU; openccu-lite does it on its own page."""
     feature = feature_catalog().get(key="device.firmware_files")
     assert feature is not None
     for variant in ("ccu", "openccu", "openccu_ha_app"):
         assert feature.cell(variant=variant, path="loom").status == "supported"
+        assert feature.cell(variant=variant, path="direct").status == "supported"
+    for variant in ("ccu_jack", "homegear"):
         assert feature.cell(variant=variant, path="direct").status == "unsupported"
     assert feature.cell(variant="openccu_lite", path="loom").status == "unsupported"
 

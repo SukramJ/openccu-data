@@ -1,3 +1,12 @@
+# Version 2026.12.10 (2026-12-30)
+
+## What's Changed
+
+### Changed
+
+- **Feature `device.firmware_files` is supported on the direct path** for the CCU, OpenCCU and the
+  OpenCCU HA app: aiohomematic manages the files as openccu-loom does.
+
 # Version 2026.12.9 (2026-12-24)
 
 ## What's Changed

@@ -1122,13 +1122,13 @@
       },
       "support": {
         "ccu/direct": {
-          "status": "unsupported"
+          "status": "supported"
         },
         "openccu/direct": {
-          "status": "unsupported"
+          "status": "supported"
         },
         "openccu_ha_app/direct": {
-          "status": "unsupported"
+          "status": "supported"
         },
         "ccu_jack/direct": {
           "status": "unsupported"
