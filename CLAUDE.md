@@ -8,7 +8,7 @@ This document is the entry point for AI assistants working on the
 `openccu-data` is the **data-extraction pipeline and source-of-truth
 distribution** for Homematic CCU configuration metadata. It parses TCL and
 JavaScript files from
-[OpenCCU-Base](https://github.com/homematicip/OpenCCU-Base) /
+[OpenCCU-Base](https://github.com/OpenCCU/OpenCCU-Base) /
 [OpenCCU](https://github.com/OpenCCU/OpenCCU) into compact, typed
 JSON artifacts that downstream Python libraries vendor at runtime.
 
@@ -113,9 +113,9 @@ loaded by each `main()` (existing env vars win).
 
 ## When you regenerate an artifact
 
-**Read [`DATA_SOURCES.md`](./DATA_SOURCES.md) first.** An upstream transition
-is under way and regenerating from OpenCCU-Base alone currently _degrades_ the
-artifacts; that document records which sources are valid and why.
+**Read [`DATA_SOURCES.md`](./DATA_SOURCES.md) first.** The source is the
+OpenCCU-Base revision an OpenCCU release pins, with `CCU_URL` empty: a set
+`CCU_URL` makes the profile extractor drop most sender types.
 
 1. Run the relevant `openccu-extract-*` command.
 2. Diff `openccu_data/data/...` (be ready for large diffs in `*.json.gz`).

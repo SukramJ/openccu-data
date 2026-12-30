@@ -21,8 +21,8 @@ This covers everything under:
 
 The committed data artifacts under `openccu_data/data/` are derivative works
 generated from
-[OpenCCU-Base](https://github.com/homematicip/OpenCCU-Base) maintained by
-eQ-3 AG, and from compatible distributions such as
+[OpenCCU-Base](https://github.com/OpenCCU/OpenCCU-Base), the base of the
+OpenCCU firmware with components of eQ-3 AG, and from compatible distributions such as
 [OpenCCU](https://github.com/OpenCCU/OpenCCU).
 
 Specifically these files:
@@ -35,10 +35,20 @@ Specifically these files:
 
 are obtained by parsing TCL configuration and JavaScript translation files
 under `www/` of OpenCCU-Base; the device images are unmodified byte-for-byte
-copies of `www/config/img/devices/250/` of OpenCCU-Base. They retain the licensing of the original
+copies from `www/config/img/devices/250/` of OpenCCU-Base. They retain the licensing of the original
 upstream sources. Per OpenCCU-Base's `licenses/licenses.md`, files are
 published under the "Homematic Software License" version 2.0 (HMSL 2.0)
-unless stated otherwise; `www/` is not listed among the exceptions there.
+unless stated otherwise. The same file lists `src/webui`, which is installed to
+`www`, as Apache 2.0 "if not stated otherwise"; it has no entry for `www/`
+itself. This package therefore treats the extracted artifacts as HMSL 2.0,
+except the two images named below.
+
+The device images of the homebrew (HB) devices are a separate case: per the same
+file they come from [Icons8](https://icons8.com) and
+[Flaticon](https://www.flaticon.com) (popcic) and keep those licenses. They are
+**not** part of this repository. The two exceptions the file names are included
+under the Apache License 2.0: `hb-lc-bl2-rd.png` and `hb-cdl-6.png`. Its text is
+in [`licenses/Apache-2.0.txt`](./licenses/Apache-2.0.txt).
 
 Its text is in [`licenses/HMSL-2.0.txt`](./licenses/HMSL-2.0.txt), unchanged
 from OpenCCU-Base's `licenses/HMSL2.txt`. Whoever receives or uses a copy of

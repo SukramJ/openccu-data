@@ -1,3 +1,31 @@
+# Version 2026.12.11 (2026-12-30)
+
+## What's Changed
+
+### Changed
+
+- **The extracted data is on OpenCCU 3.89.16.20261223** (OpenCCU-Base 3.89.16, `26b0a778`).
+  `device_icons` grows from 535 to 625 models, mostly homebrew (`HB-*`) devices, and the
+  translations gain about 250 parameter names, 135 parameter values and 590 UI labels per language.
+  Ten UI labels that OpenCCU removed are gone, and `hmip-esi-ind` is now `hmip-esi-i`. Many texts
+  are corrected upstream.
+- **Link profiles cover every sender type** of a receiver: 494 sender entries in the existing files
+  and eight new receiver types (`AIRFLAP`, `FAN`, `JPWNDCTRL`, `SERVO`, `SIGNAL_CHIMEHB`,
+  `SIGNAL_LEDHB`, `SIGNAL_LEDHBOURGBWLEDFX`, `SIGNAL_LEDHBRC6`). The earlier files came from a
+  running CCU, where the extractor only finds the sender types of a fixed list. Existing entries
+  change in their texts only. `easymode_extract.json.gz` gains the same eight types.
+- **Images of homebrew devices are not included**, except `hb-lc-bl2-rd.png` and `hb-cdl-6.png`: the
+  others are under Icons8 and Flaticon licenses. `device_icons` still names them, so a consumer
+  needs a fallback for a file that is not there.
+
+### Fixed
+
+- The translation extractor took a `//` inside a string for a comment. One such label in OpenCCU
+  3.89.16 made it drop the whole file `translate.lang.extension.js` in both languages.
+- The profile extractor reads ISO-8859-1 files of a local checkout correctly, and no longer takes
+  the helper files `TEMPLATE.tcl` and `getOutputBehaviour.tcl` for sender types. This removes the
+  placeholder sender `TEMPLATE` from the `HMW_BLIND`, `HMW_DIMMER` and `HMW_SWITCH` profiles.
+
 # Version 2026.12.10 (2026-12-30)
 
 ## What's Changed
