@@ -1,3 +1,14 @@
+# Version 2026.12.12 (2026-12-30)
+
+## What's Changed
+
+### Added
+
+- **Images for the homebrew devices.** 69 own line drawings (MIT) take the place of the `hb-*.png`
+  files that are under Icons8 and Flaticon licenses in OpenCCU. Every file `device_icons` names is
+  there again, so a consumer needs no fallback for them. The drawings show what a device does, not
+  its real housing; the SVG sources are in `artwork/homebrew_device_images/`.
+
 # Version 2026.12.11 (2026-12-30)
 
 ## What's Changed

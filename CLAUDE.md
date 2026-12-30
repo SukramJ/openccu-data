@@ -34,7 +34,7 @@ openccu_data/
 │   ├── translation_custom/        curated translation overrides (MIT)
 │   ├── profiles/                  one .json.gz per receiver channel type
 │   │   └── _receiver_type_aliases.json   (uncompressed; tiny, eager-loaded)
-│   └── device_images/250/         byte-identical WebUI device PNGs (+ coupling/)
+│   └── device_images/250/         byte-identical WebUI device PNGs (+ coupling/); hb-*.png are own drawings
 ├── easymodes/extractor.py         TCL easymode parser → easymode_extract.json.gz
 ├── translations/extractor.py      JS + stringtable parser → translation_extract.json.gz
 ├── profiles/extractor.py          TCL profile parser → profiles/*.json

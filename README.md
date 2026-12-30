@@ -34,18 +34,23 @@ profile extractor prefers the running CCU and falls back to local.
 The device-image extractor reads a local checkout only (`OPENCCUBASE_PATH`).
 It runs after the translation extractor: every filename in the `device_icons`
 table of `translation_extract.json.gz` must exist in the copied tree, and a
-missing one fails the run, except for the images below.
+missing one fails the run.
 
-### Images that are not included
+### Images of homebrew devices
 
-The images of homebrew devices (`hb-*.png`) are left out, because it is not
-settled whether they may be redistributed. According to OpenCCU-Base's
-`licenses/licenses.md` they come from Icons8 and Flaticon and keep the licenses
-of those providers. Only `hb-lc-bl2-rd.png` and `hb-cdl-6.png` are included; they
-are under the Apache License 2.0. See [`NOTICE.md`](./NOTICE.md).
+The images of homebrew devices (`hb-*.png`) are not the ones the WebUI shows.
+According to OpenCCU-Base's `licenses/licenses.md` those come from Icons8 and
+Flaticon and keep the licenses of those providers, and it is not settled whether
+they may be redistributed. This repository has its own line drawings under the
+same file names. They show what a device does, not its real housing.
 
-`device_icons` still names the missing files, so a consumer has to show a
-fallback image when a file is not there.
+Only `hb-lc-bl2-rd.png` and `hb-cdl-6.png` are taken from OpenCCU-Base; they are
+under the Apache License 2.0. See [`NOTICE.md`](./NOTICE.md).
+
+The sources are the SVG files in `artwork/homebrew_device_images/`. After a
+change, `make render-drawings` writes the PNG files (needs `rsvg-convert`). A
+homebrew device that is new in OpenCCU needs a drawing before the extractor
+succeeds.
 
 ## Repository layout
 

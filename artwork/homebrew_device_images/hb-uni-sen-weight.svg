@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+<rect width="250" height="250" fill="#fff"/>
+<path d="M52 74H198L232 128H18Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 128H232V140Q232 144 228 144H22Q18 144 18 140Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 144H214L224 204Q224 212 214 212H36Q26 212 26 204Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="78" y="158" width="94" height="38" rx="3" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="125.0" y="184" font-family="Helvetica" font-size="20" font-weight="bold" text-anchor="middle">12.5 kg</text>
+</svg>
