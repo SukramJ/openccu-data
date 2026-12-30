@@ -250,6 +250,11 @@ _VALID_JSON_ESCAPES = frozenset(
 )
 
 
+# A string literal (group 1) or a line comment; whichever starts first wins, so
+# a // inside a string is never taken for a comment.
+_JS_STRING_OR_COMMENT_RE = re.compile(r'("(?:\\.|[^"\\\n])*")|//[^\n]*')
+
+
 def _fix_js_escape(match: re.Match[str]) -> str:
     """Fix a JS escape sequence for JSON compatibility."""
     escape = match.group(0)
@@ -277,8 +282,8 @@ def parse_jquery_extend(content: str, *, locale: str) -> dict[str, str]:
     # Fix JS-specific issues for JSON parsing:
     # Remove trailing commas before }
     json_str = re.sub(r",\s*}", "}", json_str)
-    # Remove JS comments (// ...) but preserve :// in URLs
-    json_str = re.sub(r"(?<!:)//.*$", "", json_str, flags=re.MULTILINE)
+    # Remove JS comments (// ...) but keep a // inside a string literal
+    json_str = _JS_STRING_OR_COMMENT_RE.sub(lambda m: m.group(1) or "", json_str)
     # Replace bare JS variable references as values with empty strings
     # (e.g., HMIdentifier.de.BidCosRF or langJSON.de.dialogHint)
     json_str = re.sub(

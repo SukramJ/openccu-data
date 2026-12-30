@@ -2,7 +2,7 @@
 
 Extract and distribute Homematic CCU configuration metadata
 (translations, easymodes, link profiles, device images) from
-[OpenCCU-Base](https://github.com/homematicip/OpenCCU-Base) /
+[OpenCCU-Base](https://github.com/OpenCCU/OpenCCU-Base) /
 [OpenCCU](https://github.com/OpenCCU/OpenCCU).
 
 This repository is the **single source of truth** for the data artifacts that
@@ -25,8 +25,8 @@ The first three read from either:
 - a running CCU instance over HTTP/HTTPS (`CCU_URL=https://my-ccu.local`).
 
 Which source to use is not a free choice — see
-[`DATA_SOURCES.md`](./DATA_SOURCES.md) for why a running CCU is currently
-still required, and what has to change before it is not.
+[`DATA_SOURCES.md`](./DATA_SOURCES.md): the artifacts are generated from the
+OpenCCU-Base revision an OpenCCU release pins, without a running CCU.
 
 If both are set, the easymode/translation extractors merge results; the
 profile extractor prefers the running CCU and falls back to local.
@@ -34,7 +34,8 @@ profile extractor prefers the running CCU and falls back to local.
 The device-image extractor reads a local checkout only (`OPENCCUBASE_PATH`).
 It runs after the translation extractor: every filename in the `device_icons`
 table of `translation_extract.json.gz` must exist in the copied tree, and a
-missing one fails the run.
+missing one fails the run. Images of homebrew devices (`hb-*.png`) are left out
+for their third-party licenses, see [`NOTICE.md`](./NOTICE.md).
 
 ## Repository layout
 
@@ -42,7 +43,7 @@ missing one fails the run.
 openccu-data/
 ├── LICENSE                MIT (covers the code)
 ├── NOTICE.md              Data-artifact licensing (EQ-3/HMSL 2.0)
-├── DATA_SOURCES.md        Where the artifacts come from; upstream transition
+├── DATA_SOURCES.md        Where the artifacts come from; how to regenerate
 ├── README.md              this file
 ├── CLAUDE.md              guide for AI assistants
 ├── AI_POLICY.md           AI contribution policy

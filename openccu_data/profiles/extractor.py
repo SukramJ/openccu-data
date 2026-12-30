@@ -73,8 +73,10 @@ _SKIP_DIRS = frozenset({"etc", "hmip", "js", "MASTER_LANG"})
 # TCL helper files within receiver directories that are NOT sender types
 _SKIP_TCL_FILES = frozenset(
     {
+        "TEMPLATE",
         "getColorElement",
         "getColorTempElement",
+        "getOutputBehaviour",
         "getSoundSelector",
         "profiles",
         "profilesTunableWhite",
@@ -453,6 +455,14 @@ def _discover_receiver_types_local(openccubase_path: Path) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def _read_file(path: Path) -> str:
+    """Read file with UTF-8, fallback to ISO-8859-1."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return path.read_text(encoding="iso-8859-1")
+
+
 def _load_localization_local(
     *,
     easymode_base: Path,
@@ -466,17 +476,17 @@ def _load_localization_local(
     # 1. Generic strings
     generic_file = easymode_base / "etc" / "localization" / locale / "GENERIC.txt"
     if generic_file.exists():
-        strings.update(_parse_loc_content(generic_file.read_text(encoding="utf-8", errors="replace")))
+        strings.update(_parse_loc_content(_read_file(generic_file)))
 
     # 2. Receiver-specific generic strings
     receiver_generic = easymode_base / receiver_type / "localization" / locale / "GENERIC.txt"
     if receiver_generic.exists():
-        strings.update(_parse_loc_content(receiver_generic.read_text(encoding="utf-8", errors="replace")))
+        strings.update(_parse_loc_content(_read_file(receiver_generic)))
 
     # 3. Sender-specific strings
     sender_file = easymode_base / receiver_type / "localization" / locale / f"{sender_type}.txt"
     if sender_file.exists():
-        strings.update(_parse_loc_content(sender_file.read_text(encoding="utf-8", errors="replace")))
+        strings.update(_parse_loc_content(_read_file(sender_file)))
 
     return strings
 
@@ -495,7 +505,7 @@ def _resolve_sourced_content_local(
             continue
         sourced_path = easymode_base / sourced_receiver / f"{sourced_name}.tcl"
         if sourced_path.exists():
-            sourced_parts.append(sourced_path.read_text(encoding="utf-8", errors="replace"))
+            sourced_parts.append(_read_file(sourced_path))
     if sourced_parts:
         return "\n".join(sourced_parts) + "\n" + tcl_content
     return tcl_content
@@ -520,7 +530,7 @@ def _parse_receiver_local(
         # Skip helper TCL files (e.g. getColorElement, profiles, signal_type)
         if sender_type in _SKIP_TCL_FILES:
             continue
-        tcl_content = tcl_file.read_text(encoding="utf-8", errors="replace")
+        tcl_content = _read_file(tcl_file)
         # Inline content from sourced profile TCL files
         tcl_content = _resolve_sourced_content_local(tcl_content, base)
 
@@ -753,7 +763,7 @@ def _extract_aliases_local(openccubase_path: Path) -> dict[str, str]:
         if not m:
             continue
         original_type = m.group(1)
-        tcl_content = tcl_file.read_text(encoding="utf-8", errors="replace")
+        tcl_content = _read_file(tcl_file)
         alias = _extract_alias_from_link_tcl(tcl_content, original_type)
         if alias:
             aliases[original_type] = alias

@@ -13,9 +13,13 @@ without a WebUI (for example a CCU replacement that serves no ``/config/img``)
 can still show them. Subdirectories are kept: eleven ``device_icons`` entries
 point at ``coupling/<name>.png``.
 
+Images of the homebrew devices (``hb-*.png``) are left out unless they are
+Apache 2.0: per OpenCCU-Base's ``licenses/licenses.md`` the others come from
+Icons8 and Flaticon and keep those licenses (see ``NOTICE.md``).
+
 After copying, every filename referenced by ``device_icons`` must exist in the
-output tree. A missing file is listed and the run fails with a non-zero exit
-code; nothing is guessed or filtered away.
+output tree, except the images left out above, which are counted. A missing file
+is listed and the run fails with a non-zero exit code.
 
 Usage:
     OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-device-images
@@ -48,6 +52,11 @@ _OUTPUT_SUBDIR = "device_images/250"
 # Archive carrying the device model -> image filename table.
 _TRANSLATION_ARCHIVE = "translation_extract.json.gz"
 _DEVICE_ICONS_KEY = "device_icons"
+
+# Images of the homebrew devices, and the ones among them that are Apache 2.0
+# (OpenCCU-Base licenses/licenses.md, section "Third-party icons").
+_THIRD_PARTY_PREFIX = "hb-"
+_THIRD_PARTY_ALLOWED_PREFIXES = ("hb-lc-bl2-rd", "hb-cdl-6")
 
 # Default output directory (relative to project root)
 _DEFAULT_OUTPUT_DIR = str(Path(__file__).resolve().parent.parent / "data")
@@ -86,9 +95,17 @@ def _resolve_www_root(base_path: Path) -> Path:
     return base_path / "www"
 
 
+def is_excluded(filename: str) -> bool:
+    """Return True for an image whose third-party license keeps it out of the data tree."""
+    name = filename.rsplit("/", 1)[-1].lower()
+    return name.startswith(_THIRD_PARTY_PREFIX) and not name.startswith(_THIRD_PARTY_ALLOWED_PREFIXES)
+
+
 def copy_images(source_dir: Path, target_dir: Path) -> list[str]:
     """
-    Copy every ``*.png`` below ``source_dir`` to ``target_dir``, byte-identical.
+    Copy the ``*.png`` files below ``source_dir`` to ``target_dir``, byte-identical.
+
+    Images for which ``is_excluded`` holds are skipped.
 
     The target is cleared first so an image removed upstream does not linger.
     Return the copied paths relative to ``target_dir`` (POSIX separators, sorted).
@@ -97,9 +114,9 @@ def copy_images(source_dir: Path, target_dir: Path) -> list[str]:
         shutil.rmtree(target_dir)
     copied: list[str] = []
     for src in sorted(source_dir.rglob("*.png")):
-        if not src.is_file():
-            continue
         rel = src.relative_to(source_dir)
+        if not src.is_file() or is_excluded(rel.as_posix()):
+            continue
         dst = target_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         # copyfile copies content only; no metadata, so the committed tree
@@ -120,10 +137,14 @@ def load_device_icons(archive_path: Path) -> dict[str, str]:
 
 
 def missing_images(device_icons: dict[str, str], available: set[str]) -> dict[str, list[str]]:
-    """Return referenced filenames absent from ``available``, each with the models that reference it."""
+    """
+    Return referenced filenames absent from ``available``, each with the models that reference it.
+
+    Images left out on purpose (``is_excluded``) are not missing.
+    """
     missing: dict[str, list[str]] = {}
     for model, filename in sorted(device_icons.items()):
-        if filename not in available:
+        if filename not in available and not is_excluded(filename):
             missing.setdefault(filename, []).append(model)
     return missing
 
@@ -173,8 +194,12 @@ def main() -> int:
             print(f"  {filename}  (models: {', '.join(models)})", file=sys.stderr)
         return 1
 
-    referenced = len(set(device_icons.values()))
-    print(f"  all {referenced} images referenced by {len(device_icons)} {_DEVICE_ICONS_KEY} entries present")
+    referenced = set(device_icons.values())
+    excluded = sum(is_excluded(filename) for filename in referenced)
+    print(
+        f"  all {len(referenced) - excluded} expected images of {len(device_icons)} {_DEVICE_ICONS_KEY} entries present"
+    )
+    print(f"  {excluded} referenced image(s) left out for their third-party license")
     print("\nDone.")
     return 0
 
