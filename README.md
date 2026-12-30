@@ -34,8 +34,18 @@ profile extractor prefers the running CCU and falls back to local.
 The device-image extractor reads a local checkout only (`OPENCCUBASE_PATH`).
 It runs after the translation extractor: every filename in the `device_icons`
 table of `translation_extract.json.gz` must exist in the copied tree, and a
-missing one fails the run. Images of homebrew devices (`hb-*.png`) are left out
-for their third-party licenses, see [`NOTICE.md`](./NOTICE.md).
+missing one fails the run, except for the images below.
+
+### Images that are not included
+
+The images of homebrew devices (`hb-*.png`) are left out, because it is not
+settled whether they may be redistributed. According to OpenCCU-Base's
+`licenses/licenses.md` they come from Icons8 and Flaticon and keep the licenses
+of those providers. Only `hb-lc-bl2-rd.png` and `hb-cdl-6.png` are included; they
+are under the Apache License 2.0. See [`NOTICE.md`](./NOTICE.md).
+
+`device_icons` still names the missing files, so a consumer has to show a
+fallback image when a file is not there.
 
 ## Repository layout
 
