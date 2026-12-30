@@ -1,3 +1,14 @@
+# Version 2026.12.10 (2026-12-30)
+
+## What's Changed
+
+### Changed
+
+- **The redaction rules find BidCos serials in free text.** The pattern of the scrubber step
+  `device_address` in `redaction_rules.json` also matches three capital letters and seven digits,
+  with or without a channel (`DEQ1234567:1`). A producer that reads the pattern from the file needs
+  no change; one that carries its own copy takes it over.
+
 # Version 2026.12.9 (2026-12-24)
 
 ## What's Changed

@@ -221,9 +221,11 @@ the rules are restated here, not copied.
 - **Free-text scrubber, in order:** known identifiers (every value the report
   tokenised, at least 3 characters, longest first, case-insensitive); URIs;
   hex runs of 32 digits or more; device addresses; MACs; IP addresses.
-- **Device addresses:** the pattern matches the 14-digit hex form with an
-  optional `:channel`, the form HmIP-RF reports on a CCU. Addresses of other
-  forms are caught as known identifiers when the report names them.
+- **Device addresses:** the pattern matches two forms, each with an optional
+  `:channel`: the 14-digit hex form HmIP-RF reports on a CCU, and the BidCos
+  form of three capital letters and seven digits (OpenCCU-Base
+  `www/config/ic_common.tcl:1959-1962` at `dcd29dcd`). Addresses of other forms
+  are caught as known identifiers when the report names them.
 - **Secrets** are removed at the source, in both the full and the public
   variant.
 
