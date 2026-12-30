@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+<rect width="250" height="250" fill="#fff"/>
+<g transform="matrix(1.35 -0.09 0 1.35 49.67 45.90)">
+<path d="M7 0L-21 -12.6H105Q112 -12.6 116.2 -10.6L137.9 2.1Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 0L-21 -12.6Q-28 -12.6 -28 -5.6V120.4Q-28 127.4 -24.5 126.4L3.5 139L0 133V7Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 0H133Q140 0 140 7V133Q140 140 133 140H7Q0 140 0 133V7Q0 0 7 0Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="8" y="8" width="124" height="124" rx="5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 86A50 50 0 0 1 120 86Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29.43 75.13L23.64 73.58" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M37.83 59.00L33.23 55.15" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52.25 47.94L49.71 42.50" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.0 44.0L70.0 38.0" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M87.75 47.94L90.29 42.50" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M102.17 59.00L106.77 55.15" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M110.57 75.13L116.36 73.58" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70 86L94 52" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="70" cy="86" r="4" fill="#000" stroke="none"/>
+<text x="70" y="118" font-family="Helvetica" font-size="24" font-weight="bold" text-anchor="middle">V</text>
+</g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+<rect width="250" height="250" fill="#fff"/>
+<path d="M206 62L232 46V196L206 212Z" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<g transform="translate(-6 42) scale(0.66)">
+<g transform="matrix(1.28 -0.09 0 1.28 45.39 85.32)">
+<path d="M5 0L-21 -11.70H119Q124 -11.70 127.0 -9.70L148.5 1.5Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 0L-21 -11.70Q-26 -11.70 -26 -6.70V67.3Q-26 72.3 -23.5 71.3L2.5 83L0 79V5Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 0H145Q150 0 150 5V79Q150 84 145 84H5Q0 84 0 79V5Q0 0 5 0Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="39" cy="42" r="27" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="39" cy="42" r="21" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="39" cy="42" r="9" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="54.0" cy="42.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="49.61" cy="52.61" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="39.0" cy="57.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="28.39" cy="52.61" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="24.0" cy="42.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="28.39" cy="31.39" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="39.0" cy="27.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="49.61" cy="31.39" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="111" cy="42" r="27" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="111" cy="42" r="21" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="111" cy="42" r="9" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="126.0" cy="42.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="121.61" cy="52.61" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="111.0" cy="57.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="100.39" cy="52.61" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="42.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="100.39" cy="31.39" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="111.0" cy="27.0" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="121.61" cy="31.39" r="1.4" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="68" y="9" width="14" height="8" rx="1" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75" cy="72" r="3" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</g>
+<path d="M161.5 120.0A14 14 0 0 1 161.5 136.0" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M171.3 113.1A26 26 0 0 1 171.3 142.9" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M181.1 106.2A38 38 0 0 1 181.1 149.8" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

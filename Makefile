@@ -10,7 +10,7 @@ RUN := script/run-in-env.sh
 .DEFAULT_GOAL := help
 
 .PHONY: help setup install test coverage lint format typecheck prek check \
-	extract-easymodes extract-translations extract-profiles extract-device-images extract clean
+	extract-easymodes extract-translations extract-profiles extract-device-images extract render-drawings clean
 
 help:  ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make <target>\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -52,6 +52,11 @@ extract-profiles:  ## Regenerate profiles/*.json.gz (reads CCU_URL/OPENCCUBASE_P
 
 extract-device-images:  ## Copy device images to device_images/250/ and check them against device_icons (reads OPENCCUBASE_PATH)
 	$(RUN) python script/extract_device_images.py
+
+render-drawings:  ## Render artwork/homebrew_device_images/*.svg to device_images/250/ (needs rsvg-convert)
+	for f in artwork/homebrew_device_images/*.svg; do \
+		rsvg-convert -w 250 -h 250 "$$f" -o "openccu_data/data/device_images/250/$$(basename "$$f" .svg).png" || exit 1; \
+	done
 
 extract: extract-easymodes extract-translations extract-profiles extract-device-images  ## Run all extractors
 

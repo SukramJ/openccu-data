@@ -46,7 +46,10 @@ except the two images named below.
 The device images of the homebrew (HB) devices are a separate case: per the same
 file they come from [Icons8](https://icons8.com) and
 [Flaticon](https://www.flaticon.com) (popcic) and keep those licenses. They are
-**not** part of this repository. The two exceptions the file names are included
+**not** part of this repository. The `hb-*.png` files here are drawings made for
+this project from the device names and descriptions, not from those images; they
+and their sources in `artwork/homebrew_device_images/` are released under the MIT
+License. The two exceptions the file names are included
 under the Apache License 2.0: `hb-lc-bl2-rd.png` and `hb-cdl-6.png`. Its text is
 in [`licenses/Apache-2.0.txt`](./licenses/Apache-2.0.txt).
 

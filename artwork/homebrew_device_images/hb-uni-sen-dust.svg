@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+<rect width="250" height="250" fill="#fff"/>
+<g transform="translate(36 20) scale(0.82)">
+<g transform="matrix(1.35 -0.09 0 1.35 49.67 59.35)">
+<path d="M7 0L-21 -12.6H105Q112 -12.6 116.2 -10.6L137.9 2.1Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 0L-21 -12.6Q-28 -12.6 -28 -5.6V100.4Q-28 107.4 -24.5 106.4L3.5 119L0 113V7Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 0H133Q140 0 140 7V113Q140 120 133 120H7Q0 120 0 113V7Q0 0 7 0Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="8" y="8" width="124" height="104" rx="5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="16" cy="16" r="3.5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="16" cy="104" r="3.5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="124" cy="16" r="3.5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="124" cy="104" r="3.5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56" cy="60" r="30" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M33.64 40L78.36 40" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M27.72 50L84.28 50" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26.0 60L86.0 60" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M27.72 70L84.28 70" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M33.64 80L78.36 80" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110" y="56" font-family="Helvetica" font-size="14" font-weight="bold" text-anchor="middle">PM</text>
+<text x="110" y="72" font-family="Helvetica" font-size="13" font-weight="normal" text-anchor="middle">2.5</text>
+</g>
+</g>
+<circle cx="24" cy="66" r="5" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="42" cy="44" r="3" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="18" cy="100" r="3.5" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="36" cy="120" r="6" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="16" cy="142" r="4" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="38" cy="162" r="3" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="22" cy="184" r="5" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="62" cy="28" r="4" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+<circle cx="46" cy="82" r="3.5" fill="#ccc" stroke="#000" stroke-width="1.1"/>
+</svg>

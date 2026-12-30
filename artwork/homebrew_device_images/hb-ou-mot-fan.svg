@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+<rect width="250" height="250" fill="#fff"/>
+<g transform="matrix(1.28 -0.09 0 1.28 45.39 42.95)">
+<path d="M8 0L-18 -11.70H116Q124 -11.70 128.8 -9.70L147.6 2.4Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 0L-18 -11.70Q-26 -11.70 -26 -3.70V130.3Q-26 138.3 -22.0 137.3L4.0 149L0 142V8Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 0H142Q150 0 150 8V142Q150 150 142 150H8Q0 150 0 142V8Q0 0 8 0Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75" cy="75" r="66" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75" cy="75" r="61" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="rotate(0 75 75)">
+<path d="M75 58C70 40 78 22 98 20C110 32 104 52 88 64Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="rotate(60 75 75)">
+<path d="M75 58C70 40 78 22 98 20C110 32 104 52 88 64Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="rotate(120 75 75)">
+<path d="M75 58C70 40 78 22 98 20C110 32 104 52 88 64Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="rotate(180 75 75)">
+<path d="M75 58C70 40 78 22 98 20C110 32 104 52 88 64Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="rotate(240 75 75)">
+<path d="M75 58C70 40 78 22 98 20C110 32 104 52 88 64Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="rotate(300 75 75)">
+<path d="M75 58C70 40 78 22 98 20C110 32 104 52 88 64Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<circle cx="75" cy="75" r="19" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="75" cy="75" r="13" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="12" cy="12" r="5" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="12" cy="138" r="5" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="138" cy="12" r="5" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="138" cy="138" r="5" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

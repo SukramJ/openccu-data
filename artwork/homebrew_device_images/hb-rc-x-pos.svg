@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+<rect width="250" height="250" fill="#fff"/>
+<g transform="matrix(1.32 -0.09 0 1.32 48.17 39.29)">
+<path d="M7 0L-17 -10.8H109Q116 -10.8 120.2 -8.8L137.9 2.1Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 0L-17 -10.8Q-24 -10.8 -24 -3.80V132.2Q-24 139.2 -20.5 138.2L3.5 149L0 143V7Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7 0H133Q140 0 140 7V143Q140 150 133 150H7Q0 150 0 143V7Q0 0 7 0Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="8" y="8" width="124" height="134" rx="5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="33.23" y="114.77" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">1</text>
+<text x="19.77" y="91.46" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">2</text>
+<text x="19.77" y="64.54" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">3</text>
+<text x="33.23" y="41.23" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">4</text>
+<text x="56.54" y="27.77" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">5</text>
+<text x="83.46" y="27.77" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">6</text>
+<text x="106.77" y="41.23" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">7</text>
+<text x="120.23" y="64.54" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">8</text>
+<text x="120.23" y="91.46" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">9</text>
+<text x="106.77" y="114.77" font-family="Helvetica" font-size="12" font-weight="normal" text-anchor="middle">10</text>
+<circle cx="70" cy="74" r="35" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70" cy="74" r="28" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70 74L52 54" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="70" cy="130" r="3" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

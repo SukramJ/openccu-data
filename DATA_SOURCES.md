@@ -64,8 +64,8 @@ prefers the CCU, where it cannot list directories and only probes the names in
   (`buildroot-external/overlay/WebUI-openccu/www/config/img/devices/250/`). The
   device-image extractor reads OpenCCU-Base only, so the committed file is the
   one of OpenCCU-Base. It is the only 250 px device image in that overlay.
-- **Images of homebrew devices** are left out for their licenses, see
-  [`NOTICE.md`](./NOTICE.md). `device_icons` still names them.
+- **Images of homebrew devices** are this project's own drawings instead of the
+  WebUI's images, for license reasons, see [`NOTICE.md`](./NOTICE.md).
 
 ## Generating on each OpenCCU release
 
