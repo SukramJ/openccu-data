@@ -294,10 +294,18 @@ def _pattern(step: str) -> re.Pattern[str]:
         ("0001d3c99c3c93", "0001d3c99c3c93"),
         ("too short 0001ABCD", None),
         ("too long 005325A98B26110", None),
+        # BidCos serials: three capital letters and seven digits.
+        ("device DEQ1234567 lost", "DEQ1234567"),
+        ("channel DEQ1234567:1 set", "DEQ1234567:1"),
+        ("no answer from DEQ1234567.", "DEQ1234567"),
+        ("too short DEQ123456", None),
+        ("too long DEQ12345678", None),
+        ("part of a word XDEQ1234567", None),
+        ("code abc1234567", None),
     ],
 )
 def test_device_address_pattern(text: str, match: str | None) -> None:
-    """The device-address pattern catches a 14-digit address with or without its channel."""
+    """The device-address pattern catches both address forms with or without their channel."""
     found = _pattern("device_address").search(text)
     assert (found.group(0) if found else None) == match
 

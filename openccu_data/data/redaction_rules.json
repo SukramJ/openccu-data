@@ -117,7 +117,7 @@
     },
     {
       "step": "device_address",
-      "pattern": "\\b[0-9A-Fa-f]{14}(?::[0-9]+)?\\b",
+      "pattern": "\\b(?:[0-9A-Fa-f]{14}|[A-Z]{3}[0-9]{7})(?::[0-9]+)?\\b",
       "class": "device"
     },
     {
