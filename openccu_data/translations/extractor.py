@@ -325,15 +325,53 @@ def parse_alias_assignments(content: str, translations: dict[str, str]) -> dict[
     return aliases
 
 
+# HTML element names: the elements of the HTML standard, the obsolete ones and the
+# two embedded roots svg and math. A word in angle brackets that is not on the
+# list is text ("Gerätename<Trennzeichen>Kanalnummer") unless it has an attribute.
+# The other extractors carry the same rule; tests/test_html_tags.py compares them.
+_HTML_ELEMENT_NAMES = (
+    "a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound|big|blink|blockquote|"
+    "body|br|button|canvas|caption|center|cite|code|col|colgroup|command|content|data|datalist|dd|del|details|dfn|"
+    "dialog|dir|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|"
+    "head|header|hgroup|hr|html|i|iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|"
+    "map|mark|marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript|object|ol|"
+    "optgroup|option|output|p|param|picture|plaintext|portal|pre|progress|q|rb|rbc|rp|rt|rtc|ruby|s|samp|script|"
+    "search|section|select|selectedcontent|slot|small|source|spacer|span|strike|strong|style|sub|summary|sup|svg|"
+    "table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|xmp"
+)
+
+# A tag in one of four forms: a comment or declaration, a tag of a known element
+# (a ">" inside a quoted attribute value does not end it), an unknown element with
+# an attribute, and a known element that the end of the text cuts off.
+_HTML_TAG_RE = re.compile(
+    r"<!--.*?(?:-->|$)|<[!?][a-z][^>]*(?:>|$)"
+    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>|(?:[\s/][^<>]*)?$)"
+    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _strip_tags(text: str) -> str:
+    """Remove HTML tags from text whose character references are decoded; <br> becomes a space."""
+    while (stripped := _HTML_TAG_RE.sub(_tag_replacement, text)) != text:
+        # Removing a tag can join the parts around it to a new one.
+        text = stripped
+    return text
+
+
+def _tag_replacement(match: re.Match[str]) -> str:
+    """Return a space for a line break, nothing for any other tag."""
+    return " " if re.match(r"<br\b", match.group(), re.IGNORECASE) else ""
+
+
 def clean_value(value: str) -> str:
     """URL-decode, strip HTML, and normalize whitespace."""
     # URL-decode (%FC -> ü, etc.) using Latin-1 encoding
     decoded = unquote(value, encoding="latin-1")
-    # Strip HTML tags: <br/> -> space, other tags removed
-    decoded = re.sub(r"<br\s*/?>", " ", decoded)
-    decoded = re.sub(r"</?\w+[^>]*>", "", decoded)
-    # Decode HTML entities (handles entities with and without semicolons)
+    # Decode HTML entities (handles entities with and without semicolons) before
+    # the tags are removed, so a tag written with entities does not survive
     decoded = html_module.unescape(decoded)
+    decoded = _strip_tags(decoded)
     # Normalize whitespace
     decoded = " ".join(decoded.split())
     return decoded.strip()
@@ -342,13 +380,12 @@ def clean_value(value: str) -> str:
 # Regex patterns for HTML-to-Markdown conversion in help texts
 _HTML_TAG_BOLD_RE = re.compile(r"<b>(.*?)</b>", re.DOTALL)
 _HTML_TAG_ITALIC_RE = re.compile(r"<(?:i|u)>(.*?)</(?:i|u)>", re.DOTALL)
-_HTML_TAG_BR_RE = re.compile(r"<br\s*/?>")
+_HTML_TAG_BR_RE = re.compile(r"<br\b[^<>]*>", re.IGNORECASE)
 _HTML_TAG_LI_RE = re.compile(r"<li[^>]*>(.*?)</li>", re.DOTALL)
 _HTML_TAG_HEADING_RE = re.compile(r"<h[1-6][^>]*>(.*?)</h[1-6]>", re.DOTALL)
 _HTML_TAG_PRE_RE = re.compile(r"<pre[^>]*>(.*?)</pre>", re.DOTALL)
 _HTML_TAG_TD_TH_RE = re.compile(r"<(?:td|th)[^>]*>(.*?)</(?:td|th)>", re.DOTALL)
 _HTML_TAG_BLOCK_RE = re.compile(r"</?(?:ul|ol|div|table|tr|thead|tbody)[^>]*>")
-_HTML_TAG_ANY_RE = re.compile(r"</?[a-zA-Z][^>]*>")
 _HTML_ENTITY_MAP: dict[str, str] = {
     "&nbsp;": " ",
     "&amp;": "&",
@@ -404,7 +441,7 @@ def clean_value_markdown(value: str) -> str:
     # Block-level tags -> newline
     decoded = _HTML_TAG_BLOCK_RE.sub("\n", decoded)
     # Strip all remaining HTML tags
-    decoded = _HTML_TAG_ANY_RE.sub("", decoded)
+    decoded = _strip_tags(decoded)
 
     # Normalize whitespace per line, max 2 consecutive newlines
     lines = [" ".join(line.split()) for line in decoded.splitlines()]
@@ -416,6 +453,12 @@ def clean_value_markdown(value: str) -> str:
 # Regex to extract "KEY" : "VALUE" pairs from PNAME-style files
 # Values may contain escaped quotes (\") so we match \\ or \" as valid content
 _PNAME_ENTRY_RE = re.compile(r'"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+# The rest of a PNAME value that goes on after a variable: " +font_bold+ ">more text"
+_PNAME_CONCAT_RE = re.compile(r'\s*\+\s*\w+\s*\+\s*"((?:[^"\\]|\\.)*)"')
+
+# A tag that the end of the text cuts off
+_OPEN_TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*$")
 
 # Regex to extract 'set param PARAM_NAME' from easymode TCL files
 _TCL_SET_PARAM_RE = re.compile(r"set\s+param\s+([A-Z][A-Z0-9_]*)")
@@ -433,11 +476,21 @@ def parse_pname_file(content: str) -> dict[str, str]:
 
     Format: "PARAMETER_NAME" : "<span class=\\"translated\\">Label text</span>",
     Return cleaned parameter -> label dict.
+
+    A value can be a JavaScript expression that joins strings and variables. It is
+    read to the end of its first string, unless a variable stands inside a tag
+    ("<span style=" +font_bold+ ">text</span>"): then it goes on after the variable.
     """
     result: dict[str, str] = {}
-    for match in _PNAME_ENTRY_RE.finditer(content):
+    pos = 0
+    while (match := _PNAME_ENTRY_RE.search(content, pos)) is not None:
+        pos = match.end()
         key = match.group(1).strip()
-        value = match.group(2).strip()
+        value = match.group(2)
+        while _OPEN_TAG_RE.search(value) and (rest := _PNAME_CONCAT_RE.match(content, pos)) is not None:
+            value += rest.group(1)
+            pos = rest.end()
+        value = value.strip()
         if not key or not value or key == "at":
             continue
         # Unescape JS string escapes (\" -> ", \\ -> \)

@@ -172,11 +172,42 @@ def _parse_constraint(
     return None
 
 
-_HTML_TAG_RE = re.compile(r"<[^>]+>")
+# HTML element names: the elements of the HTML standard, the obsolete ones and the
+# two embedded roots svg and math. A word in angle brackets that is not on the
+# list is text ("Gerätename<Trennzeichen>Kanalnummer") unless it has an attribute.
+# The other extractors carry the same rule; tests/test_html_tags.py compares them.
+_HTML_ELEMENT_NAMES = (
+    "a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound|big|blink|blockquote|"
+    "body|br|button|canvas|caption|center|cite|code|col|colgroup|command|content|data|datalist|dd|del|details|dfn|"
+    "dialog|dir|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|"
+    "head|header|hgroup|hr|html|i|iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|"
+    "map|mark|marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript|object|ol|"
+    "optgroup|option|output|p|param|picture|plaintext|portal|pre|progress|q|rb|rbc|rp|rt|rtc|ruby|s|samp|script|"
+    "search|section|select|selectedcontent|slot|small|source|spacer|span|strike|strong|style|sub|summary|sup|svg|"
+    "table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|xmp"
+)
+
+# A tag in one of four forms: a comment or declaration, a tag of a known element
+# (a ">" inside a quoted attribute value does not end it), an unknown element with
+# an attribute, and a known element that the end of the text cuts off.
+_HTML_TAG_RE = re.compile(
+    r"<!--.*?(?:-->|$)|<[!?][a-z][^>]*(?:>|$)"
+    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>|(?:[\s/][^<>]*)?$)"
+    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _strip_tags(text: str) -> str:
+    """Remove HTML tags from text whose character references are decoded."""
+    while (stripped := _HTML_TAG_RE.sub("", text)) != text:
+        # Removing a tag can join the parts around it to a new one.
+        text = stripped
+    return text
 
 
 def _strip_html(text: str) -> str:
-    """Strip HTML tags and decode character references.
+    """Decode character references and strip HTML tags.
 
     The OpenCCU-Base localisation files are WebUI fragments: a profile named
     "Bewässerungsaktor" is stored as "Bew&auml;sserungsaktor". Consumers
@@ -189,8 +220,8 @@ def _strip_html(text: str) -> str:
     artefacts agree on what a display string looks like.
     """
     text = text.replace('\\"', '"')
-    text = _HTML_TAG_RE.sub("", text)
-    text = html.unescape(text)
+    # Decoding comes first, so a tag written with references does not survive.
+    text = _strip_tags(html.unescape(text))
     # "&nbsp;" decodes to U+00A0, which the previous hand-maintained table
     # mapped to a plain space. Keep that: consumers treat these as plain
     # text and a non-breaking space there only surprises string comparison.

@@ -251,6 +251,45 @@ def _to_number(s: str) -> int | float | str:
         return s
 
 
+# HTML element names: the elements of the HTML standard, the obsolete ones and the
+# two embedded roots svg and math. A word in angle brackets that is not on the
+# list is text ("Gerätename<Trennzeichen>Kanalnummer") unless it has an attribute.
+# The other extractors carry the same rule; tests/test_html_tags.py compares them.
+_HTML_ELEMENT_NAMES = (
+    "a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound|big|blink|blockquote|"
+    "body|br|button|canvas|caption|center|cite|code|col|colgroup|command|content|data|datalist|dd|del|details|dfn|"
+    "dialog|dir|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|"
+    "head|header|hgroup|hr|html|i|iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|"
+    "map|mark|marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript|object|ol|"
+    "optgroup|option|output|p|param|picture|plaintext|portal|pre|progress|q|rb|rbc|rp|rt|rtc|ruby|s|samp|script|"
+    "search|section|select|selectedcontent|slot|small|source|spacer|span|strike|strong|style|sub|summary|sup|svg|"
+    "table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|xmp"
+)
+
+# A tag in one of four forms: a comment or declaration, a tag of a known element
+# (a ">" inside a quoted attribute value does not end it), an unknown element with
+# an attribute, and a known element that the end of the text cuts off.
+_HTML_TAG_RE = re.compile(
+    r"<!--.*?(?:-->|$)|<[!?][a-z][^>]*(?:>|$)"
+    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>|(?:[\s/][^<>]*)?$)"
+    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _strip_tags(text: str) -> str:
+    """Remove HTML tags from text whose character references are decoded; <br> becomes a space."""
+    while (stripped := _HTML_TAG_RE.sub(_tag_replacement, text)) != text:
+        # Removing a tag can join the parts around it to a new one.
+        text = stripped
+    return text
+
+
+def _tag_replacement(match: re.Match[str]) -> str:
+    """Return a space for a line break, nothing for any other tag."""
+    return " " if re.match(r"<br\b", match.group(), re.IGNORECASE) else ""
+
+
 def _clean_localization_key(raw: str) -> str:
     r"""Extract localization key from TCL string like '\\${key}'."""
     raw = raw.strip().strip('"')
@@ -318,8 +357,9 @@ def parse_tcl_easymode(content: str) -> dict[str, Any]:
         desc = re.sub(r"\$PROFILE_\d+\([^)]+\)", "", desc).strip()
         # The OpenCCU-Base descriptions are WebUI fragments ("Beim &Ouml;ffnen des
         # Kontaktes ..."); consumers render them as plain text, so decode
-        # the character references here rather than in each consumer.
-        desc = html.unescape(desc).replace("\u00a0", " ")
+        # the character references and remove the tags here rather than in
+        # each consumer.
+        desc = _strip_tags(html.unescape(desc).replace("\u00a0", " ")).strip()
 
         profile: dict[str, Any] = {
             "id": pid,
