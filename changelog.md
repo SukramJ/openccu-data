@@ -1,3 +1,35 @@
+# Version 2026.12.14 (2026-12-31)
+
+## What's Changed
+
+### Added
+
+- **`SECURITY.md`** names the private way to report a security problem.
+
+### Changed
+
+- **The redaction rules find more identifiers in free text.** Three patterns of the scrubber in
+  `redaction_rules.json` are new: `hex_run` matches 15 digits or more (was 32), a UUID and an SGTIN
+  in dashed groups; `device_address` also matches next to an underscore and a BidCos address in
+  lower case; `mac` also matches without separators (with at least one letter) and in dotted
+  groups. A BidCos address and a MAC take an adjacent underscore with them, and a BidCos address
+  also a number after it. The patterns rely on the order of the steps. A producer that reads them
+  from the file needs no change; one that carries its own copy takes them over.
+- **The extractors read a local checkout only** (`OPENCCUBASE_PATH`). A running CCU (`CCU_URL`) is
+  no longer supported as a source: a set variable prints a notice and is ignored.
+- **The device-image extractor stops on an unexpected source entry**: a symbolic link, or an image
+  that does not begin with the PNG signature. It lists them and leaves the output as it is.
+
+### Fixed
+
+- **Extracted texts hold no HTML.** Character references are decoded before tags are removed, and a
+  tag cut off at the end of a text goes too. 86 easymode descriptions lose a trailing `<br />`, and
+  four a trailing space. `help_kind_of` is the whole help text now instead of its first words.
+- **Words in angle brackets stay.** Four UI labels per language are there now, such as
+  `<Systemvorgabe>` / `<default>`, and `generaldevicerenamechannelhinttooltip` reads
+  "Gerätename<Trennzeichen>Kanalnummer". A consumer that shows a text as HTML has to escape it.
+- The English help texts `serial_format` and `serial_format_v2` have their line breaks.
+
 # Version 2026.12.13 (2026-12-31)
 
 ## What's Changed
