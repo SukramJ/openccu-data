@@ -59,11 +59,18 @@ _CLEANERS = [
         # Cut off before the closing bracket.
         ("on <span style=", "on"),
         ("on &lt;span style=", "on"),
+        ("on <a href='x", "on"),
+        ("on <b>x</b", "on x"),
         # Text, not HTML.
         ("Name<Trennzeichen>Nummer", "Name<Trennzeichen>Nummer"),
         ("Name&lt;separator&gt;number", "Name<separator>number"),
         ("Wert >= A AUS / Wert < B - EIN", "Wert >= A AUS / Wert < B - EIN"),
         ("symbols < and >", "symbols < and >"),
+        ("wenn A<B dann", "wenn A<B dann"),
+        ("U<I max", "U<I max"),
+        ("Input<Output", "Input<Output"),
+        ("P<Q", "P<Q"),
+        ("wenn A&lt;B dann x=1", "wenn A<B dann x=1"),
         ("a &lt; b und c &gt; d", "a < b und c > d"),
     ],
 )

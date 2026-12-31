@@ -268,11 +268,13 @@ _HTML_ELEMENT_NAMES = (
 
 # A tag in one of four forms: a comment or declaration, a tag of a known element
 # (a ">" inside a quoted attribute value does not end it), an unknown element with
-# an attribute, and a known element that the end of the text cuts off.
+# an attribute, and a known element that the end of the text cuts off. The last one
+# needs an attribute or a closing tag: "A<B dann" is a comparison.
 _HTML_TAG_RE = re.compile(
     r"<!--.*?(?:-->|$)|<[!?][a-z][^>]*(?:>|$)"
-    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>|(?:[\s/][^<>]*)?$)"
-    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>",
+    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>)"
+    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>"
+    rf"|<(?:{_HTML_ELEMENT_NAMES})[\s/]+[a-z][\w:-]*\s*=[^<>]*$|</(?:{_HTML_ELEMENT_NAMES})(?:\s[^<>]*)?$",
     re.IGNORECASE | re.DOTALL,
 )
 
