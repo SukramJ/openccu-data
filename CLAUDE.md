@@ -109,6 +109,9 @@ loaded by each `main()` (existing env vars win).
 - Format: `YYYY.M.NN`
 - Update both `openccu_data/const.py:VERSION` and `changelog.md` together.
 - Branches: `main` is the default branch; PRs land here and releases are cut from it.
+- A tag starts the release only if its commit is on `main` and it equals `VERSION`;
+  the heading in `changelog.md` has to be `# Version <version> (<date>)`. The
+  package is built with the versions pinned in `requirements_release.txt`.
 
 ## When you regenerate an artifact
 
