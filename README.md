@@ -229,12 +229,27 @@ the rules are restated here, not copied.
   and query are dropped.
 - **Free-text scrubber, in order:** known identifiers (every value the report
   tokenised, at least 3 characters, longest first, case-insensitive); URIs;
-  hex runs of 32 digits or more; device addresses; MACs; IP addresses.
+  hex runs of 15 digits or more, UUIDs and the SGTIN of a HomematicIP device
+  written in groups of four; device addresses; MACs; IP addresses. The patterns
+  rely on this order: a later one does not check what an earlier one replaced.
 - **Device addresses:** the pattern matches two forms, each with an optional
   `:channel`: the 14-digit hex form HmIP-RF reports on a CCU, and the BidCos
-  form of three capital letters and seven digits (OpenCCU-Base
+  form of three letters, in either case, and seven digits (OpenCCU-Base
   `www/config/ic_common.tcl:1959-1962` at `dcd29dcd`). Addresses of other forms
   are caught as known identifiers when the report names them.
+- **MACs:** pairs with `:` or `-`, groups of four with dots, and 12 or 13 hex
+  digits without a separator. The last form needs a letter among the first 12
+  digits, because a Unix timestamp in milliseconds has 13 decimal digits. A MAC
+  of decimal digits only is therefore not found in this form.
+- **Next to an underscore** an identifier is found as well. RE2 has no
+  lookaround, so a BidCos address and a MAC take the underscore with them
+  (`id_LEQ0123456` becomes `iddevice#…`), and a BidCos address also takes a
+  number after it (`LEQ0123456_3`) or a second address joined by an underscore.
+  A long hex run and a 14-digit address leave their surroundings as they are.
+- **Replaced although harmless:** a number of 14 or more digits (a compact
+  timestamp such as `20261231195400`, a time in microseconds), and a word of three
+  letters and seven digits. `tests/data/redaction_scrubber_cases.json` lists what
+  is replaced and what stays; the patterns give the same result in Python and Go.
 - **Secrets** are removed at the source, in both the full and the public
   variant.
 
