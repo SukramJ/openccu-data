@@ -136,7 +136,12 @@ class Fixture:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ScrubStep:
-    """One free-text scrubber step, applied in list order."""
+    """
+    One free-text scrubber step, applied in list order; a step name can occur twice.
+
+    Compile ``pattern`` with ``re.ASCII``: ``\\b`` and ``\\s`` then mean what they
+    mean in Go's RE2, and an identifier next to a letter such as "ä" is found.
+    """
 
     step: str
     pattern: str | None
@@ -375,7 +380,7 @@ def parse_redaction_rules(raw: Mapping[str, Any]) -> RedactionRules:
         pattern = entry.get("pattern")
         if pattern is not None:
             try:
-                re.compile(pattern)
+                re.compile(pattern, re.ASCII)
             except re.error as err:
                 raise ValueError(f"scrubber.{entry['step']}: pattern does not compile: {err}") from None
         cls = entry.get("class")

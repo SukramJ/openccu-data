@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import copy
+import ipaddress
 import json
 from pathlib import Path
 import re
@@ -274,46 +275,65 @@ def test_redaction_rules_load() -> None:
 
 
 def test_scrubber_order() -> None:
-    """Known identifiers, URIs, long hex runs, device addresses, MACs, IPs — in this order."""
+    """The forms that take an underscore with them come last, where no later step needs it."""
     steps = [s.step for s in redaction_rules().scrubber]
-    assert steps == ["known_identifiers", "uri", "hex_run", "device_address", "mac", "ip"]
+    assert steps == ["known_identifiers", "uri", "hex_run", "device_address", "mac", "ip", "device_address", "mac"]
 
 
-def _pattern(step: str) -> re.Pattern[str]:
-    pattern = next(s.pattern for s in redaction_rules().scrubber if s.step == step)
-    assert pattern is not None
-    return re.compile(pattern)
+def _scrub(text: str) -> str:
+    """Apply the steps in list order; the step name in angle brackets replaces a match."""
+    for step in redaction_rules().scrubber:
+        if step.pattern is not None:
+            text = re.sub(step.pattern, f"<{step.step}>", text, flags=re.ASCII)
+        elif step.step == "ip":
+            text = _ADDRESS_RUN_RE.sub(_replace_address, text)
+    return text
 
 
-@pytest.mark.parametrize(
-    ("text", "match"),
-    [
-        # HmIP-RF device and channel addresses as read from a CCU.
-        ("device 005325A98B2611 lost", "005325A98B2611"),
-        ("channel 005325A98B2611:12 set", "005325A98B2611:12"),
-        ("0001d3c99c3c93", "0001d3c99c3c93"),
-        ("too short 0001ABCD", None),
-        ("too long 005325A98B26110", None),
-        # BidCos serials: three capital letters and seven digits.
-        ("device DEQ1234567 lost", "DEQ1234567"),
-        ("channel DEQ1234567:1 set", "DEQ1234567:1"),
-        ("no answer from DEQ1234567.", "DEQ1234567"),
-        ("too short DEQ123456", None),
-        ("too long DEQ12345678", None),
-        ("part of a word XDEQ1234567", None),
-        ("code abc1234567", None),
-    ],
-)
-def test_device_address_pattern(text: str, match: str | None) -> None:
-    """The device-address pattern catches both address forms with or without their channel."""
-    found = _pattern("device_address").search(text)
-    assert (found.group(0) if found else None) == match
+# A run that may be an IP address; ipaddress decides. The rule list has no
+# pattern for this step, and no known identifiers are given here.
+_ADDRESS_RUN_RE = re.compile(r"[0-9A-Fa-f:.]*[:.][0-9A-Fa-f:.]*")
 
 
-def test_mac_and_uri_patterns() -> None:
-    """The MAC and URI patterns find what they name."""
-    assert _pattern("mac").search("if aa:bb:cc:dd:ee:ff up")
-    assert _pattern("uri").search('url "https://user:pw@ccu.local/api" failed')
+def _replace_address(match: re.Match[str]) -> str:
+    run = match.group()
+    address = run.rstrip(".:")
+    try:
+        ipaddress.ip_address(address)
+    except ValueError:
+        return run
+    return "<ip>" + run[len(address) :]
+
+
+# [text, expected result] or [text]. Plain JSON, so a Go consumer can run the same table with RE2.
+_SCRUBBER_TABLE = Path(__file__).parent / "data" / "redaction_scrubber_cases.json"
+_SCRUBBER_CASES: dict[str, list[list[str]]] = json.loads(_SCRUBBER_TABLE.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(("text", "expected"), _SCRUBBER_CASES["replaced"])
+def test_scrubber_replaces_identifiers(text: str, expected: str) -> None:
+    """Identifiers in free text are replaced by the step the table names, and the text around them stays."""
+    assert _scrub(text) == expected
+
+
+@pytest.mark.parametrize("text", [case[0] for case in _SCRUBBER_CASES["untouched"]])
+def test_scrubber_keeps_ordinary_text(text: str) -> None:
+    """Versions, timestamps, names, codes and sentences stay as they are."""
+    assert _scrub(text) == text
+
+
+@pytest.mark.parametrize("token_class", sorted(redaction_rules().classes))
+def test_scrubber_keeps_tokens(token_class: str) -> None:
+    """A token an earlier step put into the text is not replaced again."""
+    for token_hash in ("0a1b2c3d", "12345678", "abcdefab"):
+        text = f"lost {token_class}#{token_hash}, x_{token_class}#{token_hash}_3"
+        assert _scrub(text) == text
+
+
+def test_scrubber_patterns_stay_in_the_common_subset() -> None:
+    """No lookaround, back-reference or possessive form: Go's RE2 does not know them."""
+    for step in redaction_rules().scrubber:
+        assert not re.search(r"\(\?[^:]|\\[1-9]|[+*?}]\+", step.pattern or ""), step.step
 
 
 def _mutated(mutate: Callable[[dict[str, Any]], Any], raw: dict[str, Any]) -> dict[str, Any]:

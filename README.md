@@ -19,20 +19,14 @@ projects vendor the produced JSON archives at runtime.
 | `openccu-extract-profiles`      | TCL link-profile files per receiver  | `openccu_data/data/profiles/<RECEIVER_TYPE>.json.gz` (+ `_receiver_type_aliases.json`) |
 | `openccu-extract-device-images` | PNGs under `config/img/devices/250/` | `openccu_data/data/device_images/250/` (byte-identical, incl. `coupling/`)             |
 
-The first three read from either:
+All four read a local OpenCCU-Base checkout
+(`OPENCCUBASE_PATH=/path/to/OpenCCU-Base`). Which revision to use is not a free
+choice — see [`DATA_SOURCES.md`](./DATA_SOURCES.md): the artifacts are generated
+from the OpenCCU-Base revision an OpenCCU release pins. A running CCU
+(`CCU_URL`) is no longer supported as a source: when the variable is set, the
+first three print a notice and ignore it.
 
-- a local OpenCCU-Base checkout (`OPENCCUBASE_PATH=/path/to/OpenCCU-Base`), or
-- a running CCU instance over HTTP/HTTPS (`CCU_URL=https://my-ccu.local`).
-
-Which source to use is not a free choice — see
-[`DATA_SOURCES.md`](./DATA_SOURCES.md): the artifacts are generated from the
-OpenCCU-Base revision an OpenCCU release pins, without a running CCU.
-
-If both are set, the easymode/translation extractors merge results; the
-profile extractor prefers the running CCU and falls back to local.
-
-The device-image extractor reads a local checkout only (`OPENCCUBASE_PATH`).
-It runs after the translation extractor: every filename in the `device_icons`
+The device-image extractor runs after the translation extractor: every filename in the `device_icons`
 table of `translation_extract.json.gz` must exist in the copied tree, and a
 missing one fails the run.
 
@@ -62,6 +56,7 @@ openccu-data/
 ├── README.md              this file
 ├── CLAUDE.md              guide for AI assistants
 ├── AI_POLICY.md           AI contribution policy
+├── SECURITY.md            how to report a security problem privately
 ├── changelog.md
 ├── Makefile               common dev tasks (`make help`)
 ├── pyproject.toml
@@ -103,7 +98,7 @@ After installation, four console scripts are available on the PATH:
 ```bash
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-easymodes
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-translations
-CCU_URL=https://my-ccu.local openccu-extract-profiles
+OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-profiles
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-device-images
 ```
 
@@ -114,7 +109,7 @@ Output lands in `openccu_data/data/` by default. Override via `OUTPUT_DIR`.
 ```bash
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_easymodes.py
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_translations.py
-CCU_URL=https://my-ccu.local python script/extract_profiles.py
+OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_profiles.py
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 ```
 
@@ -123,7 +118,6 @@ OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 | Variable           | Purpose                                                                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENCCUBASE_PATH` | Path to a local source checkout — `www/` (OpenCCU-Base) and `WebUI/www/` (OCCU) layouts both work; relative paths resolve against the repo root |
-| `CCU_URL`          | URL of a running CCU/OpenCCU instance (`http://` or `https://`)                                                                                 |
 | `OUTPUT_DIR`       | Override the default output directory                                                                                                           |
 | `RECEIVERS`        | (`extract_profiles` only) comma-separated list of receiver channel types                                                                        |
 
@@ -235,13 +229,39 @@ the rules are restated here, not copied.
 - **URLs** keep their scheme; the host becomes a `host` token; user info, path
   and query are dropped.
 - **Free-text scrubber, in order:** known identifiers (every value the report
-  tokenised, at least 3 characters, longest first, case-insensitive); URIs;
-  hex runs of 32 digits or more; device addresses; MACs; IP addresses.
+  tokenised, at least 3 characters, longest first, case-insensitive); URIs; long
+  hex runs; device addresses; MACs; IP addresses; device addresses and MACs next
+  to an underscore. The patterns rely on this order, and a step name can occur
+  twice, so apply the list as it is.
+- **Python consumers compile the patterns with `re.ASCII`.** `\b` and `\s` are
+  Unicode-aware in Python and ASCII-only in Go's RE2. With the flag both give the
+  same result; without it Python misses an identifier next to a letter such as
+  "ä". `tests/data/redaction_scrubber_cases.json` lists what is replaced and what
+  stays, for a consumer to run as its own test.
+- **Long hex runs:** 15 digits or more if one is a letter, 21 or more if all are
+  decimal; a UUID; the SGTIN of a HomematicIP device in groups of four.
 - **Device addresses:** the pattern matches two forms, each with an optional
   `:channel`: the 14-digit hex form HmIP-RF reports on a CCU, and the BidCos
-  form of three capital letters and seven digits (OpenCCU-Base
-  `www/config/ic_common.tcl:1959-1962` at `dcd29dcd`). Addresses of other forms
-  are caught as known identifiers when the report names them.
+  form of three letters and seven digits. OpenCCU-Base describes the latter with
+  capital letters, in commented-out code (`www/config/ic_common.tcl:1959-1962` at
+  `dcd29dcd`); matching lower case as well is this repository's own widening.
+  Addresses of other forms are caught as known identifiers when the report names
+  them.
+- **MACs:** pairs with `:` or `-`, groups of four with dots, and 12 or 13 hex
+  digits without a separator. The last two forms need a letter, because a Unix
+  timestamp in milliseconds has 13 decimal digits and a version can look like
+  `1000.2000.3000`. A MAC of decimal digits only is not found in these forms.
+- **Next to an underscore:** RE2 has no lookaround, so a MAC takes the underscore
+  before it along, and a BidCos address takes the one before and after it
+  (`id_LEQ0123456` becomes `iddevice#…`), together with a number (`LEQ0123456_3`),
+  another address or a MAC that follows. A long hex run and a 14-digit address
+  with a letter leave their surroundings as they are.
+- **Replaced although it can be harmless:** 12 or more hex digits with a letter,
+  such as an image or commit id; a number of 14 digits (a compact timestamp such
+  as `20261231195400`) or of 21 and more; a word of three letters and seven digits
+  (`pid1234567`). Hiding too much is preferred to hiding too little.
+- **Not replaced:** decimal numbers of 15 to 20 digits, because the fraction of a
+  floating-point number and a time in microseconds or nanoseconds look the same.
 - **Secrets** are removed at the source, in both the full and the public
   variant.
 
@@ -292,6 +312,10 @@ AI accelerates the work, it does not replace the review gate.
 
 Contributions may use AI tools as well — see [AI_POLICY.md](./AI_POLICY.md)
 for the rules that apply.
+
+## Security
+
+Report a security problem privately, see [SECURITY.md](./SECURITY.md).
 
 ## License
 

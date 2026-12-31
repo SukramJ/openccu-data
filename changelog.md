@@ -1,3 +1,41 @@
+# Version 2026.12.14 (2026-12-31)
+
+## What's Changed
+
+### Added
+
+- **`SECURITY.md`** names the private way to report a security problem.
+
+### Changed
+
+- **The redaction rules find more identifiers in free text.** In the scrubber of
+  `redaction_rules.json`, `hex_run` matches 15 hex digits or more (was 32; decimal digits alone from
+  21), a UUID and an SGTIN in dashed groups; `device_address` also matches a BidCos address in lower
+  case; `mac` also matches without separators and in dotted groups, both with at least one letter.
+- **The scrubber has two more steps**, a second `device_address` and a second `mac` after `ip`, for
+  identifiers next to an underscore. A producer that applies the list as it is needs no change. One
+  that looks steps up by name, or carries its own copy, has to take the whole list over.
+- **Python producers compile the patterns with `re.ASCII`**, so they match as in Go. Without the flag
+  an identifier directly next to a letter such as "ä" is missed.
+- **The extractors read a local checkout only** (`OPENCCUBASE_PATH`). A running CCU (`CCU_URL`) is
+  no longer supported as a source: a set variable prints a notice and is ignored.
+- **The device-image extractor stops on an unexpected source entry**: a symbolic link, or an image
+  that does not begin with the PNG signature. It lists them and leaves the output as it is. A
+  symbolic link on the way from the checkout to the images, `www` included, stops it too.
+- **A release needs a tag on `main` that equals `VERSION`**, and the package on PyPI is built from
+  the tagged commit with pinned build tools.
+
+### Fixed
+
+- **Extracted texts hold no HTML.** Character references are decoded before tags are removed, and a
+  tag cut off at the end of a text goes too, if it has an attribute or is a closing tag; a
+  comparison such as `A<B` stays. 86 easymode descriptions lose a trailing `<br />`, and
+  four a trailing space. `help_kind_of` is the whole help text now instead of its first words.
+- **Words in angle brackets stay.** Four UI labels per language are there now, such as
+  `<Systemvorgabe>` / `<default>`, and `generaldevicerenamechannelhinttooltip` reads
+  "Gerätename<Trennzeichen>Kanalnummer". A consumer that shows a text as HTML has to escape it.
+- The English help texts `serial_format` and `serial_format_v2` have their line breaks.
+
 # Version 2026.12.13 (2026-12-31)
 
 ## What's Changed

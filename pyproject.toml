@@ -127,7 +127,6 @@ ignore = [
 "openccu_data/*/extractor.py" = [
     "T20",       # CLI extractors print progress to stdout
     "PLW2901",   # `for` loop variable reassignment is a parsing idiom here
-    "S310",      # urllib.request URLs are taken from CLI env, not untrusted input
     "S314",      # XML parsing not used; even if added, expat is fine for CCU data
 ]
 "script/*" = ["T20", "S101"]

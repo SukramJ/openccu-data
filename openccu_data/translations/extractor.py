@@ -10,18 +10,13 @@ stringtable mapping file, then output a single
 parameter names, parameter values, parameter help, and device icons.
 
 Usage:
-    # From local OpenCCU-Base checkout (preferred)
     OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-translations
-
-    # From remote CCU via HTTP
-    CCU_URL=https://my-ccu.local openccu-extract-translations
 
     # Custom output directory
     OPENCCUBASE_PATH=/path/to/OpenCCU-Base OUTPUT_DIR=custom/path openccu-extract-translations
 
 Environment Variables:
-    OPENCCUBASE_PATH  Path to local OpenCCU-Base checkout (preferred)
-    CCU_URL           URL of a live CCU instance (alternative)
+    OPENCCUBASE_PATH  Path to local OpenCCU-Base checkout (required)
     OUTPUT_DIR        Output directory (default: openccu_data/data)
 """
 
@@ -32,12 +27,10 @@ import json
 import os
 from pathlib import Path
 import re
-import ssl
 import sys
 from urllib.parse import unquote
-import urllib.request
 
-# JS translation files to parse (relative to WebUI/www/ for local, or root for HTTP)
+# JS translation files to parse (relative to the WebUI document root)
 _JS_LANG_DIR = "webui/js/lang/{locale}"
 _JS_FILES = (
     "translate.lang.stringtable.js",
@@ -332,15 +325,55 @@ def parse_alias_assignments(content: str, translations: dict[str, str]) -> dict[
     return aliases
 
 
+# HTML element names: the elements of the HTML standard, the obsolete ones and the
+# two embedded roots svg and math. A word in angle brackets that is not on the
+# list is text ("Gerätename<Trennzeichen>Kanalnummer") unless it has an attribute.
+# The other extractors carry the same rule; tests/test_html_tags.py compares them.
+_HTML_ELEMENT_NAMES = (
+    "a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound|big|blink|blockquote|"
+    "body|br|button|canvas|caption|center|cite|code|col|colgroup|command|content|data|datalist|dd|del|details|dfn|"
+    "dialog|dir|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|"
+    "head|header|hgroup|hr|html|i|iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|"
+    "map|mark|marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript|object|ol|"
+    "optgroup|option|output|p|param|picture|plaintext|portal|pre|progress|q|rb|rbc|rp|rt|rtc|ruby|s|samp|script|"
+    "search|section|select|selectedcontent|slot|small|source|spacer|span|strike|strong|style|sub|summary|sup|svg|"
+    "table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|xmp"
+)
+
+# A tag in one of four forms: a comment or declaration, a tag of a known element
+# (a ">" inside a quoted attribute value does not end it), an unknown element with
+# an attribute, and a known element that the end of the text cuts off. The last one
+# needs an attribute or a closing tag: "A<B dann" is a comparison.
+_HTML_TAG_RE = re.compile(
+    r"<!--.*?(?:-->|$)|<[!?][a-z][^>]*(?:>|$)"
+    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>)"
+    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>"
+    rf"|<(?:{_HTML_ELEMENT_NAMES})[\s/]+[a-z][\w:-]*\s*=[^<>]*$|</(?:{_HTML_ELEMENT_NAMES})(?:\s[^<>]*)?$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _strip_tags(text: str) -> str:
+    """Remove HTML tags from text whose character references are decoded; <br> becomes a space."""
+    while (stripped := _HTML_TAG_RE.sub(_tag_replacement, text)) != text:
+        # Removing a tag can join the parts around it to a new one.
+        text = stripped
+    return text
+
+
+def _tag_replacement(match: re.Match[str]) -> str:
+    """Return a space for a line break, nothing for any other tag."""
+    return " " if re.match(r"<br\b", match.group(), re.IGNORECASE) else ""
+
+
 def clean_value(value: str) -> str:
     """URL-decode, strip HTML, and normalize whitespace."""
     # URL-decode (%FC -> ü, etc.) using Latin-1 encoding
     decoded = unquote(value, encoding="latin-1")
-    # Strip HTML tags: <br/> -> space, other tags removed
-    decoded = re.sub(r"<br\s*/?>", " ", decoded)
-    decoded = re.sub(r"</?\w+[^>]*>", "", decoded)
-    # Decode HTML entities (handles entities with and without semicolons)
+    # Decode HTML entities (handles entities with and without semicolons) before
+    # the tags are removed, so a tag written with entities does not survive
     decoded = html_module.unescape(decoded)
+    decoded = _strip_tags(decoded)
     # Normalize whitespace
     decoded = " ".join(decoded.split())
     return decoded.strip()
@@ -349,13 +382,12 @@ def clean_value(value: str) -> str:
 # Regex patterns for HTML-to-Markdown conversion in help texts
 _HTML_TAG_BOLD_RE = re.compile(r"<b>(.*?)</b>", re.DOTALL)
 _HTML_TAG_ITALIC_RE = re.compile(r"<(?:i|u)>(.*?)</(?:i|u)>", re.DOTALL)
-_HTML_TAG_BR_RE = re.compile(r"<br\s*/?>")
+_HTML_TAG_BR_RE = re.compile(r"<br\b[^<>]*>", re.IGNORECASE)
 _HTML_TAG_LI_RE = re.compile(r"<li[^>]*>(.*?)</li>", re.DOTALL)
 _HTML_TAG_HEADING_RE = re.compile(r"<h[1-6][^>]*>(.*?)</h[1-6]>", re.DOTALL)
 _HTML_TAG_PRE_RE = re.compile(r"<pre[^>]*>(.*?)</pre>", re.DOTALL)
 _HTML_TAG_TD_TH_RE = re.compile(r"<(?:td|th)[^>]*>(.*?)</(?:td|th)>", re.DOTALL)
 _HTML_TAG_BLOCK_RE = re.compile(r"</?(?:ul|ol|div|table|tr|thead|tbody)[^>]*>")
-_HTML_TAG_ANY_RE = re.compile(r"</?[a-zA-Z][^>]*>")
 _HTML_ENTITY_MAP: dict[str, str] = {
     "&nbsp;": " ",
     "&amp;": "&",
@@ -411,7 +443,7 @@ def clean_value_markdown(value: str) -> str:
     # Block-level tags -> newline
     decoded = _HTML_TAG_BLOCK_RE.sub("\n", decoded)
     # Strip all remaining HTML tags
-    decoded = _HTML_TAG_ANY_RE.sub("", decoded)
+    decoded = _strip_tags(decoded)
 
     # Normalize whitespace per line, max 2 consecutive newlines
     lines = [" ".join(line.split()) for line in decoded.splitlines()]
@@ -423,6 +455,12 @@ def clean_value_markdown(value: str) -> str:
 # Regex to extract "KEY" : "VALUE" pairs from PNAME-style files
 # Values may contain escaped quotes (\") so we match \\ or \" as valid content
 _PNAME_ENTRY_RE = re.compile(r'"([^"]+)"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+# The rest of a PNAME value that goes on after a variable: " +font_bold+ ">more text"
+_PNAME_CONCAT_RE = re.compile(r'\s*\+\s*\w+\s*\+\s*"((?:[^"\\]|\\.)*)"')
+
+# A tag that the end of the text cuts off
+_OPEN_TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*$")
 
 # Regex to extract 'set param PARAM_NAME' from easymode TCL files
 _TCL_SET_PARAM_RE = re.compile(r"set\s+param\s+([A-Z][A-Z0-9_]*)")
@@ -440,11 +478,21 @@ def parse_pname_file(content: str) -> dict[str, str]:
 
     Format: "PARAMETER_NAME" : "<span class=\\"translated\\">Label text</span>",
     Return cleaned parameter -> label dict.
+
+    A value can be a JavaScript expression that joins strings and variables. It is
+    read to the end of its first string, unless a variable stands inside a tag
+    ("<span style=" +font_bold+ ">text</span>"): then it goes on after the variable.
     """
     result: dict[str, str] = {}
-    for match in _PNAME_ENTRY_RE.finditer(content):
+    pos = 0
+    while (match := _PNAME_ENTRY_RE.search(content, pos)) is not None:
+        pos = match.end()
         key = match.group(1).strip()
-        value = match.group(2).strip()
+        value = match.group(2)
+        while _OPEN_TAG_RE.search(value) and (rest := _PNAME_CONCAT_RE.match(content, pos)) is not None:
+            value += rest.group(1)
+            pos = rest.end()
+        value = value.strip()
         if not key or not value or key == "at":
             continue
         # Unescape JS string escapes (\" -> ", \\ -> \)
@@ -840,22 +888,6 @@ def load_local_file(www_root: Path, relative_path: str) -> str:
         return file_path.read_text(encoding="iso-8859-1")
 
 
-def fetch_remote_file(ccu_url: str, relative_path: str) -> str:
-    """Fetch a file from a remote CCU via HTTP."""
-    url = f"{ccu_url.rstrip('/')}/{relative_path}"
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-    with urllib.request.urlopen(url, context=ctx) as response:  # nosec B310 - dev-only CCU data extraction
-        raw: bytes = response.read()
-        # Some CCU files use ISO-8859-1 encoding
-        try:
-            result: str = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            result = raw.decode("iso-8859-1")
-        return result
-
-
 def _prepare_data(data: dict[str, str]) -> dict[str, str]:
     """Return sorted dict with lowercase keys."""
     return dict(sorted((k.lower(), v) for k, v in data.items()))
@@ -998,7 +1030,7 @@ def load_profile_localization_files(
     return merged
 
 
-# Type alias for the 9-tuple returned by load_sources_*
+# Type alias for the 9-tuple returned by load_sources_local
 _SourceTuple = tuple[
     dict[str, dict[str, dict[str, str]]],  # locale_data
     dict[str, str],  # stringtable_mapping
@@ -1130,128 +1162,6 @@ def load_sources_local(
     )
 
 
-def load_sources_remote(
-    ccu_url: str,
-) -> _SourceTuple:
-    """
-    Load all translation sources from a remote CCU via HTTP.
-
-    Return 9-tuple of (locale_data, stringtable_mapping, pname_data, easymode_mappings,
-    options_tcl_data, help_data, icon_data, profile_localization_data, easymode_option_values).
-    Easymode/options TCL, profile localization, and DEVDB parsing not supported for remote.
-    """
-    locale_data: dict[str, dict[str, dict[str, str]]] = {}
-    pname_data: dict[str, dict[str, str]] = {}
-    help_data: dict[str, dict[str, str]] = {}
-
-    for locale in _LOCALES:
-        locale_data[locale] = {}
-        lang_dir = _JS_LANG_DIR.format(locale=locale)
-
-        raw_contents: dict[str, str] = {}
-
-        for js_file in _JS_FILES:
-            relative_path = f"{lang_dir}/{js_file}"
-            try:
-                content = fetch_remote_file(ccu_url, relative_path)
-                raw_contents[js_file] = content
-                parsed = parse_jquery_extend(content, locale=locale)
-                locale_data[locale][js_file] = parsed
-                print(f"  {locale}/{js_file}: {len(parsed)} entries")
-            except Exception as err:
-                print(f"  WARNING: Failed to fetch {relative_path}: {err}", file=sys.stderr)
-                locale_data[locale][js_file] = {}
-
-        # Parse alias assignments
-        if st_content := raw_contents.get("translate.lang.stringtable.js"):
-            all_parsed: dict[str, str] = {}
-            for parsed_dict in locale_data[locale].values():
-                all_parsed.update(parsed_dict)
-            aliases = parse_alias_assignments(st_content, all_parsed)
-            if aliases:
-                locale_data[locale]["translate.lang.stringtable.js"].update(aliases)
-                print(f"  {locale}/stringtable aliases: {len(aliases)} entries")
-
-        # Load MASTER_LANG files from remote (skip help files)
-        for js_filename in _MASTER_LANG_JS_FILES:
-            if _is_help_file(js_filename):
-                continue
-            relative_path = f"{_MASTER_LANG_DIR}/{js_filename}"
-            try:
-                content = fetch_remote_file(ccu_url, relative_path)
-                parsed = parse_jquery_extend(content, locale=locale)
-                if parsed:
-                    locale_data[locale].setdefault("_master_lang", {}).update(parsed)
-            except Exception:
-                pass  # MASTER_LANG files are optional
-
-        # Load help files from remote
-        for help_filename in sorted(_HELP_FILE_NAMES):
-            relative_path = f"{_MASTER_LANG_DIR}/{help_filename}"
-            try:
-                content = fetch_remote_file(ccu_url, relative_path)
-                parsed = parse_jquery_extend(content, locale=locale)
-                for key in _HELP_SENTINEL_KEYS:
-                    parsed.pop(key, None)
-                if parsed:
-                    help_data.setdefault(locale, {}).update(parsed)
-            except Exception:
-                pass  # Help files are optional
-
-        # Load PNAME files from remote
-        for pname_file in _PNAME_FILES:
-            relative_path = f"{_PNAME_DIR.format(locale=locale)}/{pname_file}"
-            try:
-                content = fetch_remote_file(ccu_url, relative_path)
-                parsed = parse_pname_file(content)
-                if parsed:
-                    pname_data.setdefault(locale, {}).update(parsed)
-                    print(f"  {locale}/PNAME/{pname_file}: {len(parsed)} entries")
-            except Exception:
-                pass  # PNAME files are optional
-
-    # Load stringtable mapping
-    try:
-        mapping_content = fetch_remote_file(ccu_url, _STRINGTABLE_MAPPING_PATH)
-        stringtable_mapping = parse_stringtable_mapping(mapping_content)
-        print(f"  stringtable mapping: {len(stringtable_mapping)} entries")
-    except Exception as err:
-        print(f"  WARNING: Failed to fetch stringtable mapping: {err}", file=sys.stderr)
-        stringtable_mapping = {}
-
-    # Try to load DEVDB.tcl from remote
-    icon_data: dict[str, str] = {}
-    try:
-        devdb_content = fetch_remote_file(ccu_url, _DEVDB_PATH)
-        icon_data = parse_devdb_icon_mapping(devdb_content)
-        print(f"  DEVDB.tcl: {len(icon_data)} device icons")
-    except Exception:
-        pass  # DEVDB.tcl is optional for remote
-
-    return locale_data, stringtable_mapping, pname_data, {}, {}, help_data, icon_data, {}, {}
-
-
-# Known MASTER_LANG JS files (for remote fetching where glob is not available)
-_MASTER_LANG_JS_FILES = (
-    "HEATINGTHERMOSTATE_2ND_GEN.js",
-    "HEATINGTHERMOSTATE_2ND_GEN_HELP.js",
-    "HM-LC-BLIND.js",
-    "HM_CC_TC.js",
-    "HM_ES_PMSw.js",
-    "HM_ES_TX_WM.js",
-    "HM_ES_TX_WM_HELP.js",
-    "HM_SEC_SIR_WM.js",
-    "HmIP-FAL_MIOB.js",
-    "HmIP-ParamHelp.js",
-    "HmIP-Weather.js",
-    "HmIPW_WGD.js",
-    "HmIPWeeklyDeviceProgram.js",
-    "KEY_4Dis.js",
-    "MOTION_DETECTOR.js",
-    "UNIVERSAL_LIGHT_EFFECT.js",
-)
-
-
 def merge_translation_dicts(
     locale_data: dict[str, dict[str, str]],
 ) -> dict[str, str]:
@@ -1271,85 +1181,6 @@ def merge_translation_dicts(
         if js_file in locale_data:
             merged.update(locale_data[js_file])
     return merged
-
-
-def _merge_sources(
-    base: _SourceTuple,
-    overlay: _SourceTuple,
-) -> _SourceTuple:
-    """Merge two source tuples. Overlay entries take precedence over base."""
-    b_locale, b_stmap, b_pname, b_easy, b_opts, b_help, b_icons, b_ploc, b_eov = base
-    o_locale, o_stmap, o_pname, o_easy, o_opts, o_help, o_icons, o_ploc, o_eov = overlay
-
-    # Merge locale_data (deep merge per locale per js_file)
-    merged_locale: dict[str, dict[str, dict[str, str]]] = {}
-    for locale in set(b_locale) | set(o_locale):
-        merged_locale[locale] = {}
-        b_ld = b_locale.get(locale, {})
-        o_ld = o_locale.get(locale, {})
-        for js_file in set(b_ld) | set(o_ld):
-            merged = dict(b_ld.get(js_file, {}))
-            merged.update(o_ld.get(js_file, {}))
-            merged_locale[locale][js_file] = merged
-
-    # Merge stringtable mapping
-    merged_stmap = dict(b_stmap)
-    merged_stmap.update(o_stmap)
-
-    # Merge PNAME data
-    merged_pname: dict[str, dict[str, str]] = {}
-    for locale in set(b_pname) | set(o_pname):
-        merged = dict(b_pname.get(locale, {}))
-        merged.update(o_pname.get(locale, {}))
-        merged_pname[locale] = merged
-
-    # Merge easymode mappings
-    merged_easy = dict(b_easy)
-    merged_easy.update(o_easy)
-
-    # Merge options.tcl data (deep merge per option type)
-    merged_opts: dict[str, dict[int, str]] = {}
-    for opt_type in set(b_opts) | set(o_opts):
-        merged_opt: dict[int, str] = dict(b_opts.get(opt_type, {}))
-        merged_opt.update(o_opts.get(opt_type, {}))
-        merged_opts[opt_type] = merged_opt
-
-    # Merge help data (per locale)
-    merged_help: dict[str, dict[str, str]] = {}
-    for locale in set(b_help) | set(o_help):
-        merged = dict(b_help.get(locale, {}))
-        merged.update(o_help.get(locale, {}))
-        merged_help[locale] = merged
-
-    # Merge icon data
-    merged_icons = dict(b_icons)
-    merged_icons.update(o_icons)
-
-    # Merge profile localization data (per locale)
-    merged_ploc: dict[str, dict[str, str]] = {}
-    for locale in set(b_ploc) | set(o_ploc):
-        merged = dict(b_ploc.get(locale, {}))
-        merged.update(o_ploc.get(locale, {}))
-        merged_ploc[locale] = merged
-
-    # Merge easymode option values (deep merge per param)
-    merged_eov: dict[str, dict[int, str]] = {}
-    for param in set(b_eov) | set(o_eov):
-        merged_ev: dict[int, str] = dict(b_eov.get(param, {}))
-        merged_ev.update(o_eov.get(param, {}))
-        merged_eov[param] = merged_ev
-
-    return (
-        merged_locale,
-        merged_stmap,
-        merged_pname,
-        merged_easy,
-        merged_opts,
-        merged_help,
-        merged_icons,
-        merged_ploc,
-        merged_eov,
-    )
 
 
 def _load_dotenv(env_file: Path) -> None:
@@ -1517,14 +1348,15 @@ def main() -> int:
     _load_dotenv(project_root / ".env")
 
     openccubase_path = os.environ.get("OPENCCUBASE_PATH")
-    ccu_url = os.environ.get("CCU_URL")
     output_dir_str = os.environ.get("OUTPUT_DIR", _DEFAULT_OUTPUT_DIR)
 
-    if not openccubase_path and not ccu_url:
+    if os.environ.get("CCU_URL"):
         print(
-            "ERROR: Set OPENCCUBASE_PATH (local checkout) or CCU_URL (remote CCU) environment variable.",
+            "NOTICE: CCU_URL is no longer supported and is ignored; the only source is OPENCCUBASE_PATH.",
             file=sys.stderr,
         )
+    if not openccubase_path:
+        print("ERROR: Set OPENCCUBASE_PATH (local OpenCCU-Base checkout).", file=sys.stderr)
         return 1
 
     # Resolve output directory relative to project root
@@ -1533,47 +1365,23 @@ def main() -> int:
         output_dir = project_root / output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Phase 1: Load sources (both can be set; results are merged)
-    sources: list[_SourceTuple] = []
-
-    if openccubase_path:
-        resolved_base = Path(openccubase_path)
-        if not resolved_base.is_absolute():
-            resolved_base = project_root / resolved_base
-        resolved_base = resolved_base.resolve()
-        print(f"Loading sources from {resolved_base} ...")
-        sources.append(load_sources_local(resolved_base))
-
-    if ccu_url:
-        print(f"\nLoading sources from {ccu_url} ...")
-        sources.append(load_sources_remote(ccu_url))
-
-    if len(sources) == 1:
-        (
-            locale_data,
-            stringtable_mapping,
-            pname_data,
-            easymode_mappings,
-            options_tcl_data,
-            help_data,
-            icon_data,
-            profile_localization_data,
-            easymode_option_values,
-        ) = sources[0]
-    else:
-        # Merge: OpenCCU-Base local as base, remote CCU as overlay
-        (
-            locale_data,
-            stringtable_mapping,
-            pname_data,
-            easymode_mappings,
-            options_tcl_data,
-            help_data,
-            icon_data,
-            profile_localization_data,
-            easymode_option_values,
-        ) = _merge_sources(sources[0], sources[1])
-        print("\nMerged local and remote sources.")
+    # Phase 1: Load sources
+    resolved_base = Path(openccubase_path)
+    if not resolved_base.is_absolute():
+        resolved_base = project_root / resolved_base
+    resolved_base = resolved_base.resolve()
+    print(f"Loading sources from {resolved_base} ...")
+    (
+        locale_data,
+        stringtable_mapping,
+        pname_data,
+        easymode_mappings,
+        options_tcl_data,
+        help_data,
+        icon_data,
+        profile_localization_data,
+        easymode_option_values,
+    ) = load_sources_local(resolved_base)
 
     print()
 

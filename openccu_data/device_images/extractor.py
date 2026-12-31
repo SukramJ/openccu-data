@@ -19,6 +19,10 @@ Icons8 and Flaticon and keep those licenses (see ``NOTICE.md``). The output tree
 carries this project's own drawings under the same names instead; their sources
 are in ``artwork/homebrew_device_images/`` and a run leaves them alone.
 
+Before anything in the output tree changes, the source is checked: a symbolic
+link (a linked directory included) and a ``*.png`` to copy that does not begin
+with the PNG signature are listed, and the run fails with a non-zero exit code.
+
 After copying, every filename referenced by ``device_icons`` must exist in the
 output tree. A missing file is listed and the run fails with a non-zero exit
 code; a new homebrew image has to be drawn first.
@@ -59,6 +63,9 @@ _DEVICE_ICONS_KEY = "device_icons"
 # (OpenCCU-Base licenses/licenses.md, section "Third-party icons").
 _THIRD_PARTY_PREFIX = "hb-"
 _THIRD_PARTY_ALLOWED_PREFIXES = ("hb-lc-bl2-rd", "hb-cdl-6")
+
+# The first eight bytes of every PNG file.
+_PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 # Default output directory (relative to project root)
 _DEFAULT_OUTPUT_DIR = str(Path(__file__).resolve().parent.parent / "data")
@@ -101,6 +108,29 @@ def is_excluded(filename: str) -> bool:
     """Return True for an upstream image that is not copied; the tree has an own drawing instead."""
     name = filename.rsplit("/", 1)[-1].lower()
     return name.startswith(_THIRD_PARTY_PREFIX) and not name.startswith(_THIRD_PARTY_ALLOWED_PREFIXES)
+
+
+def _has_png_signature(path: Path) -> bool:
+    """Return True if the file begins with the PNG signature."""
+    with path.open("rb") as fh:
+        return fh.read(len(_PNG_SIGNATURE)) == _PNG_SIGNATURE
+
+
+def unexpected_entries(source_dir: Path) -> dict[str, str]:
+    """
+    Return the entries below ``source_dir`` that must not be copied, each with the reason.
+
+    A symbolic link can point outside the checkout, so none is followed, whatever
+    its name. The signature is checked for the images ``copy_images`` copies.
+    """
+    unexpected: dict[str, str] = {}
+    for entry in sorted(source_dir.rglob("*")):
+        rel = entry.relative_to(source_dir).as_posix()
+        if entry.is_symlink():
+            unexpected[rel] = "symbolic link"
+        elif entry.suffix == ".png" and entry.is_file() and not is_excluded(rel) and not _has_png_signature(entry):
+            unexpected[rel] = "not a PNG file"
+    return unexpected
 
 
 def copy_images(source_dir: Path, target_dir: Path) -> list[str]:
@@ -164,9 +194,19 @@ def main() -> int:
     base = Path(openccubase_path)
     if not base.is_absolute():
         base = project_root / base
-    source_dir = _resolve_www_root(base.resolve()) / _IMAGE_SUBDIR
+    www_root = _resolve_www_root(base.resolve())
+    source_dir = www_root / _IMAGE_SUBDIR
     if not source_dir.is_dir():
         print(f"ERROR: image directory not found: {source_dir}", file=sys.stderr)
+        return 1
+    # base is resolved, so any difference is a link below the checkout, www included.
+    if source_dir.resolve() != source_dir:
+        print(f"ERROR: the path of the image directory holds a symbolic link: {source_dir}", file=sys.stderr)
+        return 1
+    if unexpected := unexpected_entries(source_dir):
+        print(f"ERROR: {len(unexpected)} unexpected entries in {source_dir}, nothing was changed:", file=sys.stderr)
+        for name, reason in unexpected.items():
+            print(f"  {name}  ({reason})", file=sys.stderr)
         return 1
 
     output_dir = Path(output_dir_str)

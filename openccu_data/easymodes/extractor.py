@@ -9,18 +9,13 @@ single ``easymode_extract.json.gz`` archive containing channel metadata,
 option presets, and cross-validation rules.
 
 Usage:
-    # From local OpenCCU-Base checkout (preferred)
     OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-easymodes
-
-    # From remote CCU via HTTP
-    CCU_URL=https://my-ccu.local openccu-extract-easymodes
 
     # Custom output directory
     OPENCCUBASE_PATH=/path/to/OpenCCU-Base OUTPUT_DIR=custom/path openccu-extract-easymodes
 
 Environment Variables:
-    OPENCCUBASE_PATH  Path to local OpenCCU-Base checkout (preferred)
-    CCU_URL           URL of a live CCU instance (alternative)
+    OPENCCUBASE_PATH  Path to local OpenCCU-Base checkout (required)
     OUTPUT_DIR        Output directory (default: openccu_data/data)
 """
 
@@ -32,10 +27,8 @@ import json
 import os
 from pathlib import Path
 import re
-import ssl
 import sys
 from typing import Any
-import urllib.request
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -258,6 +251,47 @@ def _to_number(s: str) -> int | float | str:
         return s
 
 
+# HTML element names: the elements of the HTML standard, the obsolete ones and the
+# two embedded roots svg and math. A word in angle brackets that is not on the
+# list is text ("Gerätename<Trennzeichen>Kanalnummer") unless it has an attribute.
+# The other extractors carry the same rule; tests/test_html_tags.py compares them.
+_HTML_ELEMENT_NAMES = (
+    "a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound|big|blink|blockquote|"
+    "body|br|button|canvas|caption|center|cite|code|col|colgroup|command|content|data|datalist|dd|del|details|dfn|"
+    "dialog|dir|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|"
+    "head|header|hgroup|hr|html|i|iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|"
+    "map|mark|marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript|object|ol|"
+    "optgroup|option|output|p|param|picture|plaintext|portal|pre|progress|q|rb|rbc|rp|rt|rtc|ruby|s|samp|script|"
+    "search|section|select|selectedcontent|slot|small|source|spacer|span|strike|strong|style|sub|summary|sup|svg|"
+    "table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|xmp"
+)
+
+# A tag in one of four forms: a comment or declaration, a tag of a known element
+# (a ">" inside a quoted attribute value does not end it), an unknown element with
+# an attribute, and a known element that the end of the text cuts off. The last one
+# needs an attribute or a closing tag: "A<B dann" is a comparison.
+_HTML_TAG_RE = re.compile(
+    r"<!--.*?(?:-->|$)|<[!?][a-z][^>]*(?:>|$)"
+    rf"|</?(?:{_HTML_ELEMENT_NAMES})(?:[\s/](?:\"[^\"]*\"|'[^']*'|[^\"'<>])*>|[\s/][^<>]*>|>)"
+    r"|<[a-z][^\s<>/]*[\s/][^<>=]*=[^<>]*>"
+    rf"|<(?:{_HTML_ELEMENT_NAMES})[\s/]+[a-z][\w:-]*\s*=[^<>]*$|</(?:{_HTML_ELEMENT_NAMES})(?:\s[^<>]*)?$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def _strip_tags(text: str) -> str:
+    """Remove HTML tags from text whose character references are decoded; <br> becomes a space."""
+    while (stripped := _HTML_TAG_RE.sub(_tag_replacement, text)) != text:
+        # Removing a tag can join the parts around it to a new one.
+        text = stripped
+    return text
+
+
+def _tag_replacement(match: re.Match[str]) -> str:
+    """Return a space for a line break, nothing for any other tag."""
+    return " " if re.match(r"<br\b", match.group(), re.IGNORECASE) else ""
+
+
 def _clean_localization_key(raw: str) -> str:
     r"""Extract localization key from TCL string like '\\${key}'."""
     raw = raw.strip().strip('"')
@@ -325,8 +359,9 @@ def parse_tcl_easymode(content: str) -> dict[str, Any]:
         desc = re.sub(r"\$PROFILE_\d+\([^)]+\)", "", desc).strip()
         # The OpenCCU-Base descriptions are WebUI fragments ("Beim &Ouml;ffnen des
         # Kontaktes ..."); consumers render them as plain text, so decode
-        # the character references here rather than in each consumer.
-        desc = html.unescape(desc).replace("\u00a0", " ")
+        # the character references and remove the tags here rather than in
+        # each consumer.
+        desc = _strip_tags(html.unescape(desc).replace("\u00a0", " ")).strip()
 
         profile: dict[str, Any] = {
             "id": pid,
@@ -857,7 +892,7 @@ def parse_options_tcl(content: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Source loading (local + remote)
+# Source loading
 # ---------------------------------------------------------------------------
 
 
@@ -964,65 +999,6 @@ def load_local(openccubase_path: Path) -> tuple[dict[str, dict[str, Any]], dict[
     return channel_metadata, option_presets
 
 
-def load_remote(ccu_url: str) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    """
-    Load easymode data from remote CCU via HTTP.
-
-    Returns (channel_metadata, option_presets).
-    """
-    # Create SSL context that ignores certificate errors (self-signed CCU certs)
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-
-    base_url = ccu_url.rstrip("/")
-
-    def fetch(path: str) -> str | None:
-        url = f"{base_url}/{path}"
-        try:
-            req = urllib.request.Request(url)
-            with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:  # nosec B310 - dev-only CCU data extraction
-                data: bytes = resp.read()
-                try:
-                    return data.decode("utf-8")
-                except UnicodeDecodeError:
-                    return data.decode("iso-8859-1")
-        except Exception as exc:
-            print(f"  Warning: Failed to fetch {url}: {exc}")
-            return None
-
-    # Parse options.tcl
-    option_presets: dict[str, Any] = {}
-    options_content = fetch(_OPTIONS_TCL_PATH)
-    if options_content:
-        option_presets = parse_options_tcl(options_content)
-        print(f"  Parsed remote options.tcl: {len(option_presets)} option types")
-
-    # Remote mode: we can't list directories, so we try known channel types
-    # This is a best-effort approach; local mode is preferred for completeness
-    channel_metadata: dict[str, dict[str, Any]] = {}
-    print("  Note: Remote mode cannot discover all channel types. Use OPENCCUBASE_PATH for full extraction.")
-
-    return channel_metadata, option_presets
-
-
-def _merge_sources(
-    base: tuple[dict[str, dict[str, Any]], dict[str, Any]],
-    overlay: tuple[dict[str, dict[str, Any]], dict[str, Any]],
-) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    """Merge two data sources. Overlay takes precedence."""
-    base_meta, base_presets = base
-    overlay_meta, overlay_presets = overlay
-
-    merged_meta = dict(base_meta)
-    merged_meta.update(overlay_meta)
-
-    merged_presets = dict(base_presets)
-    merged_presets.update(overlay_presets)
-
-    return merged_meta, merged_presets
-
-
 # ---------------------------------------------------------------------------
 # Output generation
 # ---------------------------------------------------------------------------
@@ -1071,40 +1047,27 @@ def main() -> int:
     _load_dotenv(project_root / ".env")
 
     openccubase_path = os.environ.get("OPENCCUBASE_PATH")
-    ccu_url = os.environ.get("CCU_URL")
     output_dir_str = os.environ.get("OUTPUT_DIR", _DEFAULT_OUTPUT_DIR)
 
-    if not openccubase_path and not ccu_url:
+    if os.environ.get("CCU_URL"):
         print(
-            "ERROR: Set OPENCCUBASE_PATH (local checkout) or CCU_URL (remote CCU) environment variable.",
+            "NOTICE: CCU_URL is no longer supported and is ignored; the only source is OPENCCUBASE_PATH.",
             file=sys.stderr,
         )
+    if not openccubase_path:
+        print("ERROR: Set OPENCCUBASE_PATH (local OpenCCU-Base checkout).", file=sys.stderr)
         return 1
 
     output_dir = Path(output_dir_str)
     if not output_dir.is_absolute():
         output_dir = project_root / output_dir
 
-    # Load sources
-    sources: list[tuple[dict[str, dict[str, Any]], dict[str, Any]]] = []
-
-    if openccubase_path:
-        resolved_base = Path(openccubase_path)
-        if not resolved_base.is_absolute():
-            resolved_base = project_root / resolved_base
-        resolved_base = resolved_base.resolve()
-        print(f"Loading easymode data from {resolved_base} ...")
-        sources.append(load_local(resolved_base))
-
-    if ccu_url:
-        print(f"\nLoading easymode data from {ccu_url} ...")
-        sources.append(load_remote(ccu_url))
-
-    if len(sources) == 1:
-        channel_metadata, option_presets = sources[0]
-    else:
-        channel_metadata, option_presets = _merge_sources(sources[0], sources[1])
-        print("\nMerged local and remote sources.")
+    resolved_base = Path(openccubase_path)
+    if not resolved_base.is_absolute():
+        resolved_base = project_root / resolved_base
+    resolved_base = resolved_base.resolve()
+    print(f"Loading easymode data from {resolved_base} ...")
+    channel_metadata, option_presets = load_local(resolved_base)
 
     if not channel_metadata and not option_presets:
         print("ERROR: No data extracted.", file=sys.stderr)
