@@ -160,17 +160,28 @@ def test_unexpected_source_entry_stops_the_run(
     assert [p.name for p in dst.rglob("*")] == ["a.png"]
 
 
+@pytest.mark.parametrize("linked", [_EXTRACTOR._IMAGE_SUBDIR, "config/img", "config", "."])
 def test_linked_image_directory_stops_the_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    linked: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """The image directory itself must not be a symbolic link either."""
-    src, dst = _checkout_with_images(tmp_path, monkeypatch)
-    src.rename(tmp_path / "elsewhere")
-    src.symlink_to(tmp_path / "elsewhere", target_is_directory=True)
+    """No directory from the document root down to the images may be a symbolic link."""
+    _src, dst = _checkout_with_images(tmp_path, monkeypatch)
+    directory = tmp_path / "checkout" / "www" / linked
+    directory.rename(tmp_path / "elsewhere")
+    directory.symlink_to(tmp_path / "elsewhere", target_is_directory=True)
 
     assert _EXTRACTOR.main() == 1
     assert "symbolic link" in capsys.readouterr().err
     assert (dst / "a.png").read_bytes() == _PNG_MAGIC + b"old"
+
+
+def test_linked_checkout_is_accepted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """OPENCCUBASE_PATH itself may name a link: it is the folder the caller chose."""
+    _src, dst = _checkout_with_images(tmp_path, monkeypatch)
+    (tmp_path / "link").symlink_to(tmp_path / "checkout", target_is_directory=True)
+    monkeypatch.setenv("OPENCCUBASE_PATH", str(tmp_path / "link"))
+    assert _EXTRACTOR.main() == 0
+    assert (dst / "a.png").read_bytes() == _PNG_MAGIC + b"new"
 
 
 def test_expected_source_is_copied(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

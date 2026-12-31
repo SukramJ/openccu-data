@@ -199,7 +199,8 @@ def main() -> int:
     if not source_dir.is_dir():
         print(f"ERROR: image directory not found: {source_dir}", file=sys.stderr)
         return 1
-    if source_dir.resolve() != www_root.resolve() / _IMAGE_SUBDIR:
+    # base is resolved, so any difference is a link below the checkout, www included.
+    if source_dir.resolve() != source_dir:
         print(f"ERROR: the path of the image directory holds a symbolic link: {source_dir}", file=sys.stderr)
         return 1
     if unexpected := unexpected_entries(source_dir):
