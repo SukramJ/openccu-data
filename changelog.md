@@ -1,3 +1,13 @@
+# Version 2026.12.13 (2026-12-31)
+
+## What's Changed
+
+### Fixed
+
+- **`LONG_PROFILE_ACTION_TYPE` has its own name**: "Profilaktion (lang)" / "Profile action type
+  (long)". The extracted text is "Langer Tastendruck" / "Long keypress", which names the keypress
+  and not the setting, so an editor showed it next to "Profilaktion (kurz)" as if it were a heading.
+
 # Version 2026.12.12 (2026-12-30)
 
 ## What's Changed
