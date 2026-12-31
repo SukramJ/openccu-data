@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import copy
+import ipaddress
 import json
 from pathlib import Path
 import re
@@ -274,17 +275,34 @@ def test_redaction_rules_load() -> None:
 
 
 def test_scrubber_order() -> None:
-    """Known identifiers, URIs, long hex runs, device addresses, MACs, IPs — in this order."""
+    """The forms that take an underscore with them come last, where no later step needs it."""
     steps = [s.step for s in redaction_rules().scrubber]
-    assert steps == ["known_identifiers", "uri", "hex_run", "device_address", "mac", "ip"]
+    assert steps == ["known_identifiers", "uri", "hex_run", "device_address", "mac", "ip", "device_address", "mac"]
 
 
 def _scrub(text: str) -> str:
-    """Apply the steps that have a pattern in list order; the step name in angle brackets replaces a match."""
+    """Apply the steps in list order; the step name in angle brackets replaces a match."""
     for step in redaction_rules().scrubber:
         if step.pattern is not None:
-            text = re.sub(step.pattern, f"<{step.step}>", text)
+            text = re.sub(step.pattern, f"<{step.step}>", text, flags=re.ASCII)
+        elif step.step == "ip":
+            text = _ADDRESS_RUN_RE.sub(_replace_address, text)
     return text
+
+
+# A run that may be an IP address; ipaddress decides. The rule list has no
+# pattern for this step, and no known identifiers are given here.
+_ADDRESS_RUN_RE = re.compile(r"[0-9A-Fa-f:.]*[:.][0-9A-Fa-f:.]*")
+
+
+def _replace_address(match: re.Match[str]) -> str:
+    run = match.group()
+    address = run.rstrip(".:")
+    try:
+        ipaddress.ip_address(address)
+    except ValueError:
+        return run
+    return "<ip>" + run[len(address) :]
 
 
 # [text, expected result] or [text]. Plain JSON, so a Go consumer can run the same table with RE2.

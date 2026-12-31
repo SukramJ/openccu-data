@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SukramJ/openccu-data/openccu_data/data/schemas/redaction_rules.schema.json",
   "title": "CCU diagnostic report redaction rules",
-  "description": "Normative schema of redaction_rules.json (openccu-loom ADR 0098 point 7). Every pattern is written in the common subset of RE2 and Python re; the scrubber steps are applied in list order, and the patterns rely on it.",
+  "description": "Normative schema of redaction_rules.json (openccu-loom ADR 0098 point 7). Every pattern is written in the common subset of RE2 and Python re with re.ASCII; the scrubber steps are applied in list order, a step name can occur twice, and the patterns rely on the order.",
   "type": "object",
   "required": [
     "schema_version",
