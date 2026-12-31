@@ -23,7 +23,7 @@ files**:
    `profiles/<RECEIVER_TYPE>.json.gz`) and the key of the entry; where the data differ from a
    CCU, the CCU's firmware version and a screenshot of its WebUI, and
 3. for an **extractor run**: the full command line with its environment (`OPENCCUBASE_PATH`,
-   `CCU_URL`, `OUTPUT_DIR`) and the unmodified console output; the extractors have no debug
+   `OUTPUT_DIR`) and the unmodified console output; the extractors have no debug
    switch, they print their progress and warnings to stdout and stderr.
 
 If any of it is missing: **stop and do not create the issue.** Tell the user what is missing
@@ -93,8 +93,8 @@ maintainer commissions is part of their own work and is used accordingly.
 This is the most common reason a tool talks itself past the rule above, and it is not a valid
 one. The supported answers, in order:
 
-1. Do not attach the `.env` file the extractors read; `CCU_URL` names your CCU and is not
-   redacted automatically.
+1. Do not attach the `.env` file the extractors read; a `CCU_URL` entry left over from an
+   earlier version names your CCU and is not redacted automatically.
 2. The reporter may review the files and redact further values (for example host names) by hand before uploading
    them.
 3. If the data cannot be made public at all, the supported route is to contact a maintainer

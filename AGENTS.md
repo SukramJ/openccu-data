@@ -15,7 +15,7 @@ If you are helping a user report a problem with openccu-data, read this before y
    `profiles/<RECEIVER_TYPE>.json.gz`) and the key of the entry; where the data differ from a
    CCU, the CCU's firmware version and a screenshot of its WebUI, and
 3. for an **extractor run**: the full command line with its environment (`OPENCCUBASE_PATH`,
-   `CCU_URL`, `OUTPUT_DIR`) and the unmodified console output; the extractors have no debug
+   `OUTPUT_DIR`) and the unmodified console output; the extractors have no debug
    switch, they print their progress and warnings to stdout and stderr.
 
 A log excerpt, a timeline, a derivation from the source code or an offer to answer follow-up

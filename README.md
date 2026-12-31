@@ -19,20 +19,14 @@ projects vendor the produced JSON archives at runtime.
 | `openccu-extract-profiles`      | TCL link-profile files per receiver  | `openccu_data/data/profiles/<RECEIVER_TYPE>.json.gz` (+ `_receiver_type_aliases.json`) |
 | `openccu-extract-device-images` | PNGs under `config/img/devices/250/` | `openccu_data/data/device_images/250/` (byte-identical, incl. `coupling/`)             |
 
-The first three read from either:
+All four read a local OpenCCU-Base checkout
+(`OPENCCUBASE_PATH=/path/to/OpenCCU-Base`). Which revision to use is not a free
+choice — see [`DATA_SOURCES.md`](./DATA_SOURCES.md): the artifacts are generated
+from the OpenCCU-Base revision an OpenCCU release pins. A running CCU
+(`CCU_URL`) is no longer supported as a source: when the variable is set, the
+first three print a notice and ignore it.
 
-- a local OpenCCU-Base checkout (`OPENCCUBASE_PATH=/path/to/OpenCCU-Base`), or
-- a running CCU instance over HTTP/HTTPS (`CCU_URL=https://my-ccu.local`).
-
-Which source to use is not a free choice — see
-[`DATA_SOURCES.md`](./DATA_SOURCES.md): the artifacts are generated from the
-OpenCCU-Base revision an OpenCCU release pins, without a running CCU.
-
-If both are set, the easymode/translation extractors merge results; the
-profile extractor prefers the running CCU and falls back to local.
-
-The device-image extractor reads a local checkout only (`OPENCCUBASE_PATH`).
-It runs after the translation extractor: every filename in the `device_icons`
+The device-image extractor runs after the translation extractor: every filename in the `device_icons`
 table of `translation_extract.json.gz` must exist in the copied tree, and a
 missing one fails the run.
 
@@ -103,7 +97,7 @@ After installation, four console scripts are available on the PATH:
 ```bash
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-easymodes
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-translations
-CCU_URL=https://my-ccu.local openccu-extract-profiles
+OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-profiles
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-device-images
 ```
 
@@ -114,7 +108,7 @@ Output lands in `openccu_data/data/` by default. Override via `OUTPUT_DIR`.
 ```bash
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_easymodes.py
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_translations.py
-CCU_URL=https://my-ccu.local python script/extract_profiles.py
+OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_profiles.py
 OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 ```
 
@@ -123,7 +117,6 @@ OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 | Variable           | Purpose                                                                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENCCUBASE_PATH` | Path to a local source checkout — `www/` (OpenCCU-Base) and `WebUI/www/` (OCCU) layouts both work; relative paths resolve against the repo root |
-| `CCU_URL`          | URL of a running CCU/OpenCCU instance (`http://` or `https://`)                                                                                 |
 | `OUTPUT_DIR`       | Override the default output directory                                                                                                           |
 | `RECEIVERS`        | (`extract_profiles` only) comma-separated list of receiver channel types                                                                        |
 

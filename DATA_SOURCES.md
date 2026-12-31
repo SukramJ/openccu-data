@@ -21,8 +21,7 @@ build system and has no extractable `www/`.
 
 ## Regenerating
 
-Read the pin of the release, export that revision and extract from it. Set
-`CCU_URL` to an empty value: it overrides an entry in `.env`.
+Read the pin of the release, export that revision and extract from it.
 
 ```bash
 REL=3.89.16.20261223
@@ -30,20 +29,20 @@ PIN=$(git -C ../OpenCCU show "$REL:buildroot-external/package/openccu-base/openc
   | sed -n 's/^OPENCCU_BASE_VERSION = *//p')
 SRC=$(mktemp -d)
 git -C ../OpenCCU-Base archive "$PIN" www | tar -x -C "$SRC"
-OPENCCUBASE_PATH="$SRC" CCU_URL= make extract
+OPENCCUBASE_PATH="$SRC" make extract
 ```
 
 A `WARNING: JSON parse error` of the translation extractor means that a whole
 language file was dropped although the run ends with exit code 0. Do not commit
 such a result.
 
-## A running CCU is no longer needed
+## Why a running CCU is not a source
 
 As of 2026-08-28 the firmware was built from `OpenCCU/occu` plus a stack of WebUI
 patches, and only a running CCU served the patched files. OpenCCU has since moved
 to OpenCCU-Base, and the patch stack for the base is gone from the release.
 
-Measured against a CCU over HTTP:
+Measured against a CCU over HTTP before that source was removed:
 
 - The translation archive is byte-identical with and without the CCU merged in.
 - All 208 sender profiles the extractor read from the CCU equal the ones from the
@@ -54,9 +53,9 @@ Measured against a CCU over HTTP:
   is `"Flow"`, and `PROFILE_3(LONG_PROFILE_ACTION_TYPE)` in
   `BLIND_VIRTUAL_RECEIVER/KEY_TRANSCEIVER.tcl` is `1`.
 
-**Do not extract profiles with `CCU_URL` set.** The profile extractor then
-prefers the CCU, where it cannot list directories and only probes the names in
-`_KNOWN_SENDER_TYPES`. That list lacks most sender types.
+The extractors therefore read a checkout only. `CCU_URL`, which used to name a
+CCU, is no longer supported: when it is set, the easymode, translation and
+profile extractors print a notice and ignore it.
 
 ## Known deviations from the firmware
 
@@ -69,7 +68,7 @@ prefers the CCU, where it cannot list directories and only probes the names in
 
 ## Generating on each OpenCCU release
 
-With no running CCU needed, a workflow could regenerate the artifacts whenever
+A workflow could regenerate the artifacts whenever
 OpenCCU cuts a release, with the commands above. It does not exist yet.
 
 ## What the extractors support

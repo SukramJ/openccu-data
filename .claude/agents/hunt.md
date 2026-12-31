@@ -32,7 +32,7 @@ Defect classes the owner's repositories have repeatedly produced — start here:
   hypothesis; check it against the source.
 - Resource leaks (unclosed bodies and sockets, leaked goroutines or tasks,
   un-cancelled contexts), lock-order and re-entrancy hazards, unchecked
-  wire-decoded input, and anything that touches the extractors that read a CCU (`CCU_URL`), the licence boundary of `openccu_data/data/` (eQ-3 HMSL 2.0, `NOTICE.md`).
+  wire-decoded input, and anything that touches the extractor rules, the licence boundary of `openccu_data/data/` (eQ-3 HMSL 2.0, `NOTICE.md`).
 
 ## Rules
 

@@ -41,13 +41,13 @@ prek:  ## Run all prek (pre-commit) hooks on the whole tree
 
 check: lint typecheck test  ## lint + typecheck + test
 
-extract-easymodes:  ## Regenerate easymode_extract.json.gz (reads OPENCCUBASE_PATH/CCU_URL)
+extract-easymodes:  ## Regenerate easymode_extract.json.gz (reads OPENCCUBASE_PATH)
 	$(RUN) python script/extract_easymodes.py
 
-extract-translations:  ## Regenerate translation_extract.json.gz (reads OPENCCUBASE_PATH/CCU_URL)
+extract-translations:  ## Regenerate translation_extract.json.gz (reads OPENCCUBASE_PATH)
 	$(RUN) python script/extract_translations.py
 
-extract-profiles:  ## Regenerate profiles/*.json.gz (reads CCU_URL/OPENCCUBASE_PATH)
+extract-profiles:  ## Regenerate profiles/*.json.gz (reads OPENCCUBASE_PATH)
 	$(RUN) python script/extract_profiles.py
 
 extract-device-images:  ## Copy device images to device_images/250/ and check them against device_icons (reads OPENCCUBASE_PATH)
