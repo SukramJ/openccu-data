@@ -56,6 +56,7 @@ openccu-data/
 ├── README.md              this file
 ├── CLAUDE.md              guide for AI assistants
 ├── AI_POLICY.md           AI contribution policy
+├── SECURITY.md            how to report a security problem privately
 ├── changelog.md
 ├── Makefile               common dev tasks (`make help`)
 ├── pyproject.toml
@@ -300,6 +301,10 @@ AI accelerates the work, it does not replace the review gate.
 
 Contributions may use AI tools as well — see [AI_POLICY.md](./AI_POLICY.md)
 for the rules that apply.
+
+## Security
+
+Report a security problem privately, see [SECURITY.md](./SECURITY.md).
 
 ## License
 
