@@ -8,22 +8,28 @@
 
 ### Changed
 
-- **The redaction rules find more identifiers in free text.** Three patterns of the scrubber in
-  `redaction_rules.json` are new: `hex_run` matches 15 digits or more (was 32), a UUID and an SGTIN
-  in dashed groups; `device_address` also matches next to an underscore and a BidCos address in
-  lower case; `mac` also matches without separators (with at least one letter) and in dotted
-  groups. A BidCos address and a MAC take an adjacent underscore with them, and a BidCos address
-  also a number after it. The patterns rely on the order of the steps. A producer that reads them
-  from the file needs no change; one that carries its own copy takes them over.
+- **The redaction rules find more identifiers in free text.** In the scrubber of
+  `redaction_rules.json`, `hex_run` matches 15 hex digits or more (was 32; decimal digits alone from
+  21), a UUID and an SGTIN in dashed groups; `device_address` also matches a BidCos address in lower
+  case; `mac` also matches without separators and in dotted groups, both with at least one letter.
+- **The scrubber has two more steps**, a second `device_address` and a second `mac` after `ip`, for
+  identifiers next to an underscore. A producer that applies the list as it is needs no change. One
+  that looks steps up by name, or carries its own copy, has to take the whole list over.
+- **Python producers compile the patterns with `re.ASCII`**, so they match as in Go. Without the flag
+  an identifier directly next to a letter such as "ä" is missed.
 - **The extractors read a local checkout only** (`OPENCCUBASE_PATH`). A running CCU (`CCU_URL`) is
   no longer supported as a source: a set variable prints a notice and is ignored.
 - **The device-image extractor stops on an unexpected source entry**: a symbolic link, or an image
-  that does not begin with the PNG signature. It lists them and leaves the output as it is.
+  that does not begin with the PNG signature. It lists them and leaves the output as it is. A
+  symbolic link on the way from the checkout to the images, `www` included, stops it too.
+- **A release needs a tag on `main` that equals `VERSION`**, and the package on PyPI is built from
+  the tagged commit with pinned build tools.
 
 ### Fixed
 
 - **Extracted texts hold no HTML.** Character references are decoded before tags are removed, and a
-  tag cut off at the end of a text goes too. 86 easymode descriptions lose a trailing `<br />`, and
+  tag cut off at the end of a text goes too, if it has an attribute or is a closing tag; a
+  comparison such as `A<B` stays. 86 easymode descriptions lose a trailing `<br />`, and
   four a trailing space. `help_kind_of` is the whole help text now instead of its first words.
 - **Words in angle brackets stay.** Four UI labels per language are there now, such as
   `<Systemvorgabe>` / `<default>`, and `generaldevicerenamechannelhinttooltip` reads
