@@ -193,6 +193,25 @@ def test_dialogs_are_split_at_every_proc(config: Path) -> None:
     assert orders == {"FIRST": ["FIRST"], "SECOND": ["SECOND_A", "SECOND_B"]}
 
 
+def test_options_that_depend_on_a_branch() -> None:
+    """Two texts for one value mean that another parameter decides, so none of them is given."""
+    branch = """
+proc getX {chn p} {
+    set param MODE
+      set options(0) "\\${optionFirst}"
+      append html "[getOptionBox '$param' options 0 $chn $prn]"
+    set param DEPENDS
+      if {$mode == 1} {
+        set options(0) "\\${optionDrying}"
+      } else {
+        set options(0) "\\${optionHeating}"
+      }
+      append html "[getOptionBox '$param' options 0 $chn $prn]"
+}
+"""
+    assert easymodes.parse_hmip_channel_dialogs(branch)["getX"]["inline_options"] == {"MODE": {0: "optionFirst"}}
+
+
 def test_decoding() -> None:
     assert decode("„ä“".encode()) == "„ä“"
     assert decode(b"\x93\xe4\x94 \x81") == "“ä” \x81"

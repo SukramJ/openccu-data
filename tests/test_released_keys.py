@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+from openccu_data import device_semantics
 from openccu_data.diagnosis_catalog import (
     parse_diagnosis_catalog,
     parse_redaction_rules,
@@ -75,6 +76,16 @@ def test_damaged_document_is_a_value_error(document: str, damage: str) -> None:
             damaged[key] = None if damage == "null" else 7
         with pytest.raises(ValueError):  # noqa: PT011 - the kind of the error is the promise
             parse(damaged)
+
+
+@pytest.mark.parametrize("content", ["[]", "null", '{"doorbell_models": 1}', '{"doorbell_models": [1]}', "{"])
+def test_damaged_device_semantics(content: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "device_semantics.json").write_text(content, encoding="utf-8")
+    monkeypatch.setattr(device_semantics, "files", lambda _package: tmp_path)
+    device_semantics._load.cache_clear()
+    with pytest.raises(ValueError):  # noqa: PT011
+        device_semantics.doorbell_models()
+    device_semantics._load.cache_clear()
 
 
 def test_damaged_entry_is_a_value_error() -> None:

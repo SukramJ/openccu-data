@@ -24,11 +24,11 @@ _TOLERANCE: Final = 0.02
 
 def decode(raw: bytes) -> str:
     """
-    Decode a text of the WebUI: UTF-8, or else the encoding a browser reads the page with.
+    Decode a text of the WebUI: UTF-8, or else Windows-1252.
 
-    That is Windows-1252 also where the page says ISO-8859-1. The two differ in quotation marks
-    and dashes, which ISO-8859-1 turns into control characters. The five bytes Windows-1252 does
-    not define are kept as ISO-8859-1 has them.
+    The sources hold quotation marks and apostrophes of Windows-1252, which ISO-8859-1 turns
+    into control characters; all other characters are the same in both. The five bytes
+    Windows-1252 does not define are kept as ISO-8859-1 has them.
     """
     try:
         return raw.decode("utf-8")
@@ -42,7 +42,7 @@ def read_text(path: Path) -> str:
 
 
 def unquote_windows(value: str) -> str:
-    """Decode the percent escapes of a text, which the WebUI writes in Windows-1252."""
+    """Decode the percent escapes of a text, one byte each, with the encoding of ``decode``."""
     if "%" not in value:
         return value
     parts: list[str] = []

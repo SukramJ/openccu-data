@@ -560,6 +560,7 @@ def _parse_dialog_proc(proc_body: str) -> dict[str, Any] | None:
 
     # State for inline option parsing
     current_inline_options: dict[int, str] = {}
+    options_depend_on_branch = False
     pending_option_type: str = ""
     first_label_in_group: str = ""
 
@@ -585,6 +586,7 @@ def _parse_dialog_proc(proc_body: str) -> dict[str, Any] | None:
                 groups[-1].append(current_param)
             # Reset inline options state for new param
             current_inline_options = {}
+            options_depend_on_branch = False
             pending_option_type = ""
             i += 1
             continue
@@ -606,6 +608,10 @@ def _parse_dialog_proc(proc_body: str) -> dict[str, Any] | None:
             lk_match = _RE_LABEL_REF.search(raw_label)
             if lk_match:
                 label = lk_match.group(1)
+            # Another text for the same value is a second branch, and which one holds
+            # depends on another parameter. Then neither is the text of the value.
+            if current_inline_options.get(key, label) != label:
+                options_depend_on_branch = True
             current_inline_options[key] = label
             i += 1
             continue
@@ -616,7 +622,7 @@ def _parse_dialog_proc(proc_body: str) -> dict[str, Any] | None:
                 # Link to options.tcl preset
                 option_presets[current_param] = pending_option_type
                 pending_option_type = ""
-            elif current_inline_options:
+            elif current_inline_options and not options_depend_on_branch:
                 # Store inline options
                 inline_options[current_param] = dict(current_inline_options)
             current_inline_options = {}

@@ -21,11 +21,12 @@
 
 ### Fixed
 
-- **Order and groups of the HmIP channel settings:** `HEATING_CLIMATECONTROL_TRANSCEIVER`,
+- **Order of the HmIP channel settings:** `HEATING_CLIMATECONTROL_TRANSCEIVER`,
   `HEATING_CLIMATECONTROL_SWITCH_TRANSMITTER`, `ALARM_COND_SWITCH_RECEIVER`, `LEVEL_COMMAND_TRANSMITTER_HUMIDITY` and
-  `LEVEL_COMMAND_TRANSMITTER_TEMPERATURE` have them now. `SHUTTER_VIRTUAL_RECEIVER` and
+  `LEVEL_COMMAND_TRANSMITTER_TEMPERATURE` have a `parameter_order` now. `SHUTTER_VIRTUAL_RECEIVER` and
   `ALARM_SWITCH_VIRTUAL_RECEIVER` no longer list parameters of other channel types, and the two option presets
   `_INLINE_SHUTTER_VIRTUAL_RECEIVER_*` that came with them are gone.
+- An option whose texts depend on another parameter gets no preset, instead of the texts of one case.
 - **31 English texts** have quotation marks and apostrophes instead of control characters.
 - The loaders raise `ValueError` for a document with a missing key, as documented.
 
