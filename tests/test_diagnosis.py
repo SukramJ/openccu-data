@@ -92,13 +92,15 @@ def test_placeholders_are_read_only() -> None:
     [
         ("key", ""),
         ("code", None),
-        ("severity", "info"),
-        ("responsibility", "someone"),
-        ("shared", ["someone"]),
+        ("severity", None),
+        ("severity", ["error"]),
+        ("responsibility", 1),
+        ("shared", "user"),
         ("likely", "no"),
         ("state", "closed"),
         ("since", "yesterday"),
         ("since", "2026-12-16T20:30:33"),
+        ("since", "0001-01-01T00:00:00+01:00"),
         ("scope", {"interface_id": "x"}),
         ("placeholders", {"central": 1}),
         ("parent", "ccu-unreachable"),
@@ -107,6 +109,17 @@ def test_placeholders_are_read_only() -> None:
 def test_from_wire_rejects_malformed(field: str, value: Any) -> None:
     with pytest.raises(ValueError, match=field):
         DiagnosisObject.from_wire(_wire(**{field: value}))
+
+
+def test_from_wire_takes_values_of_a_newer_producer() -> None:
+    """A condition stays open and visible when its producer rates it with a value this release does not know."""
+    diagnosis = DiagnosisObject.from_wire(
+        _wire(severity="info", responsibility="someone", shared=["user", "someone", "ccu"])
+    )
+    assert diagnosis.is_open
+    assert diagnosis.severity == "error"
+    assert diagnosis.responsibility == "open"
+    assert diagnosis.shared == ("user", "ccu")
 
 
 def test_catalogue_facts_are_valid_wire_values() -> None:

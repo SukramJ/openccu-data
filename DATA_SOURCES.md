@@ -21,7 +21,9 @@ build system and has no extractable `www/`.
 
 ## Regenerating
 
-Read the pin of the release, export that revision and extract from it.
+`make extract-release REL=3.89.16.20261223` reads the pin of the release, exports that
+revision and extracts from it. It expects the repositories `OpenCCU` and `OpenCCU-Base`
+next to this one. By hand:
 
 ```bash
 REL=3.89.16.20261223
@@ -32,9 +34,18 @@ git -C ../OpenCCU-Base archive "$PIN" www | tar -x -C "$SRC"
 OPENCCUBASE_PATH="$SRC" make extract
 ```
 
-A `WARNING: JSON parse error` of the translation extractor means that a whole
-language file was dropped although the run ends with exit code 0. Do not commit
-such a result.
+`make extract` without `OPENCCUBASE_PATH` reads the checkout `.env` names, on
+whatever revision it is.
+
+An extractor compares its result with the artifacts it would replace. If an
+entry is missing (a text, a parameter, an image), it names the first ones of each table,
+ends with exit code 1 and changes nothing. The usual reason is a source file that was moved or
+renamed upstream, so the extractor has to follow. Only if the data are really gone
+upstream, run it again with `ALLOW_SHRINK=1`.
+
+Then run `python script/released_keys.py`. It adds new keys to
+`tests/released_keys.json` and refuses if a released key is missing, see
+[`README.md`](./README.md).
 
 ## Why a running CCU is not a source
 

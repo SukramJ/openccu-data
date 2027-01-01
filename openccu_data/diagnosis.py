@@ -31,6 +31,10 @@ from openccu_data.diagnosis_catalog import RESPONSIBILITIES, SEVERITIES, Respons
 
 type DiagnosisLifecycle = Literal["open", "cleared"]
 
+# What a rating of a newer producer is read as
+UNKNOWN_SEVERITY: Final[Severity] = "error"
+UNKNOWN_RESPONSIBILITY: Final[Responsibility] = "open"
+
 LIFECYCLES: Final[frozenset[str]] = frozenset(get_args(DiagnosisLifecycle.__value__))
 
 
@@ -81,7 +85,11 @@ class DiagnosisObject:
         Parse the wire form; raise :class:`ValueError` on a malformed object.
 
         A field the wire form does not know is ignored, so a producer can
-        add one without breaking an older consumer.
+        add one without breaking an older consumer. The same holds for a
+        rating: an unknown ``severity`` becomes ``error``, an unknown
+        ``responsibility`` becomes ``open``, and an unknown entry of
+        ``shared`` is left out. Refusing the object would close a condition
+        that still holds.
         """
         scope = _mapping(raw.get("scope"), "scope")
         return cls(
@@ -89,11 +97,12 @@ class DiagnosisObject:
             code=_str(raw.get("code"), "code"),
             parent=_strs(raw.get("parent"), "parent"),
             kind=_str(raw.get("kind"), "kind"),
-            severity=cast(Severity, _one_of(raw.get("severity"), SEVERITIES, "severity")),
-            responsibility=cast(Responsibility, _one_of(raw.get("responsibility"), RESPONSIBILITIES, "responsibility")),
-            shared=tuple(
-                cast(Responsibility, _one_of(v, RESPONSIBILITIES, "shared")) for v in _strs(raw.get("shared"), "shared")
+            severity=cast(Severity, _known(raw.get("severity"), SEVERITIES, "severity", UNKNOWN_SEVERITY)),
+            responsibility=cast(
+                Responsibility,
+                _known(raw.get("responsibility"), RESPONSIBILITIES, "responsibility", UNKNOWN_RESPONSIBILITY),
             ),
+            shared=tuple(cast(Responsibility, v) for v in _strs(raw.get("shared"), "shared") if v in RESPONSIBILITIES),
             likely=_bool(raw.get("likely"), "likely"),
             scope=DiagnosisScope(
                 central=_str(scope.get("central"), "scope.central"),
@@ -224,6 +233,10 @@ def _one_of(value: Any, allowed: frozenset[str], where: str) -> str:
     return cast(str, value)
 
 
+def _known(value: Any, known: frozenset[str], where: str, unknown: str) -> str:
+    return text if (text := _str(value, where)) in known else unknown
+
+
 def _time(value: Any, where: str) -> datetime:
     text = _str(value, where)
     try:
@@ -232,4 +245,7 @@ def _time(value: Any, where: str) -> datetime:
         raise ValueError(f"{where}: not an RFC 3339 time: {text!r}") from err
     if parsed.tzinfo is None:
         raise ValueError(f"{where}: time without offset: {text!r}")
-    return parsed.astimezone(UTC)
+    try:
+        return parsed.astimezone(UTC)
+    except OverflowError as err:
+        raise ValueError(f"{where}: out of range: {text!r}") from err

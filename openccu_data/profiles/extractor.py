@@ -16,7 +16,7 @@ Usage:
 Environment Variables:
     OPENCCUBASE_PATH  Path to local OpenCCU-Base checkout (required)
     RECEIVERS         Comma-separated list of receiver channel types to parse (optional, default: all)
-    OUTPUT_DIR        Output directory (default: openccu_data/data/profiles)
+    OUTPUT_DIR        Output directory (default: openccu_data/data); the files go to profiles/ below it
 
 Per-receiver profile files are written gzipped (``<RECEIVER>.json.gz``) since
 they grow up to several megabytes. ``_receiver_type_aliases.json`` stays
@@ -33,6 +33,8 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+
+from openccu_data.extraction import compress, read_text, refuse_shrunk, replace_file, unquote_windows
 
 # Regex patterns for TCL parsing
 _PROFILES_MAP_RE = re.compile(r'set\s+PROFILES_MAP\((\d+)\)\s+"?\\?\$\{(\w+)\}"?')
@@ -80,7 +82,11 @@ _LOCALES = ("de", "en")
 _EASYMODE_BASE = "config/easymodes"
 
 # Default output directory (relative to project root)
-_DEFAULT_OUTPUT_DIR = str(Path(__file__).resolve().parent.parent / "data" / "profiles")
+# A backslash before a quotation mark, also a typographic one
+_ESCAPED_QUOTE_RE = re.compile(r"\\(?=[\"“”„])")
+_ALIASES_FILENAME = "_receiver_type_aliases.json"
+_DEFAULT_OUTPUT_DIR = str(Path(__file__).resolve().parent.parent / "data")
+_PROFILES_DIR = "profiles"
 
 # ---------------------------------------------------------------------------
 # TCL / Localization parsing
@@ -221,7 +227,7 @@ def _strip_html(text: str) -> str:
     also matches what the translation extractor already does, so the three
     artefacts agree on what a display string looks like.
     """
-    text = text.replace('\\"', '"')
+    text = _ESCAPED_QUOTE_RE.sub("", text)
     # Decoding comes first, so a tag written with references does not survive.
     text = _strip_tags(html.unescape(text))
     # "&nbsp;" decodes to U+00A0, which the previous hand-maintained table
@@ -237,7 +243,7 @@ def _parse_loc_content(content: str) -> dict[str, str]:
         # Every value is cleaned, not just the ones that open with a tag:
         # "Bew&auml;sserungsaktor" carries neither a tag nor a backslash,
         # which is exactly how the references survived into the artefacts.
-        result[match.group(1)] = _strip_html(match.group(2))
+        result[match.group(1)] = _strip_html(unquote_windows(match.group(2)))
     return result
 
 
@@ -357,11 +363,8 @@ def _discover_receiver_types_local(openccubase_path: Path) -> list[str]:
 
 
 def _read_file(path: Path) -> str:
-    """Read file with UTF-8, fallback to ISO-8859-1."""
-    try:
-        return path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return path.read_text(encoding="iso-8859-1")
+    """Read a source file."""
+    return read_text(path)
 
 
 def _load_localization_local(
@@ -571,6 +574,35 @@ def _load_dotenv(env_file: Path) -> None:
             os.environ[key] = value
 
 
+def inventory(results: dict[str, dict[str, Any]], aliases: dict[str, str]) -> dict[str, list[str]]:
+    """Return the entries of each receiver type. A German text counts if it is not the English one it falls back to."""
+    entries = {"aliases": [f"{alias} = {target}" for alias, target in aliases.items()]}
+    for receiver_type, senders in results.items():
+        profiles = [
+            (f"{sender_type} {profile['id']}", profile)
+            for sender_type, sender in senders.items()
+            for profile in sender["profiles"]
+        ]
+        entries[f"{receiver_type}: sender types"] = list(senders)
+        entries[f"{receiver_type}: profiles"] = [key for key, _ in profiles]
+        entries[f"{receiver_type}: names"] = [
+            f"{key} {locale}"
+            for key, profile in profiles
+            for locale, name in profile["name"].items()
+            if not name.startswith("Profile ") and (locale == "en" or name != profile["name"].get("en"))
+        ]
+        entries[f"{receiver_type}: descriptions"] = [
+            f"{key} {locale}"
+            for key, profile in profiles
+            for locale, description in profile.get("description", {}).items()
+            if description and (locale == "en" or description != profile["description"].get("en"))
+        ]
+        entries[f"{receiver_type}: parameters"] = [
+            f"{key} {parameter}" for key, profile in profiles for parameter in profile.get("params", ())
+        ]
+    return entries
+
+
 def main() -> int:
     """Parse easymode profiles from OpenCCU-Base source."""
     project_root = Path(__file__).resolve().parent.parent.parent
@@ -599,7 +631,7 @@ def main() -> int:
     output_dir = Path(output_dir_str)
     if not output_dir.is_absolute():
         output_dir = project_root / output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
+    output_dir /= _PROFILES_DIR
 
     print(f"Using local OpenCCU-Base checkout: {openccubase_path}")
 
@@ -615,43 +647,52 @@ def main() -> int:
         print("ERROR: No receiver types found.", file=sys.stderr)
         return 1
 
-    total_written = 0
+    results: dict[str, dict[str, Any]] = {}
     for receiver_type in receivers:
         print(f"\nParsing {receiver_type}...")
 
-        data = _parse_receiver_local(openccubase_path=openccubase_path, receiver_type=receiver_type)
-
-        if data:
-            out_file = output_dir / f"{receiver_type}.json.gz"
-            payload = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-            with (
-                out_file.open("wb") as raw_fh,
-                gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, compresslevel=9, mtime=0) as fh,
-            ):
-                fh.write(payload)
-            print(f"  -> Written to {out_file}")
-            total_written += 1
+        if data := _parse_receiver_local(openccubase_path=openccubase_path, receiver_type=receiver_type):
+            results[receiver_type] = data
+        elif receivers_str:
+            print(f"ERROR: No profiles found for {receiver_type}", file=sys.stderr)
+            return 1
         else:
             print(f"  No profiles found for {receiver_type}")
 
     # Extract receiver type aliases from linkHmIP_*.tcl files
     print("\nExtracting receiver type aliases...")
     aliases = _extract_aliases_local(openccubase_path=openccubase_path)
+    for orig, target in sorted(aliases.items()):
+        print(f"  {orig} -> {target}")
 
-    if aliases:
-        aliases_file = output_dir / "_receiver_type_aliases.json"
-        aliases_file.write_text(
-            json.dumps(aliases, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-        print(f"  Found {len(aliases)} alias(es):")
-        for orig, target in sorted(aliases.items()):
-            print(f"    {orig} -> {target}")
-        print(f"  -> Written to {aliases_file}")
-    else:
-        print("  No aliases found.")
+    # All receivers are parsed and checked before the first file is replaced
+    former_dir = output_dir if any(output_dir.glob("*.json.gz")) else Path(_DEFAULT_OUTPUT_DIR) / _PROFILES_DIR
+    former_files = {path.name.removesuffix(".json.gz"): path for path in former_dir.glob("*.json.gz")}
+    former = {
+        receiver_type: json.loads(gzip.decompress(path.read_bytes()))
+        for receiver_type, path in former_files.items()
+        if not receivers_str or receiver_type in results
+    }
+    former_aliases_file = former_dir / _ALIASES_FILENAME
+    former_aliases = (
+        json.loads(former_aliases_file.read_text(encoding="utf-8")) if former_aliases_file.is_file() else {}
+    )
+    if refuse_shrunk(former=inventory(former, former_aliases), new=inventory(results, aliases)):
+        return 1
 
-    print(f"\nDone. {total_written} profile file(s) written to {output_dir}/")
+    for receiver_type, data in results.items():
+        payload = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        replace_file(output_dir / f"{receiver_type}.json.gz", compress(payload))
+    replace_file(
+        output_dir / _ALIASES_FILENAME, (json.dumps(aliases, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
+    if not receivers_str:
+        for path in output_dir.glob("*.json.gz"):
+            if path.name.removesuffix(".json.gz") not in results:
+                print(f"  Removed {path.name}, its receiver type is gone")
+                path.unlink()
+
+    print(f"\nDone. {len(results)} profile file(s) written to {output_dir}/")
     return 0
 
 

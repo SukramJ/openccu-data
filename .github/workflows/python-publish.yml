@@ -78,6 +78,7 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary :all: -r requirements_release.txt
           python -m build --no-isolation
+          python script/check_wheel.py dist/*.whl
           ls -l dist/
 
       - name: Upload built distributions as artifact

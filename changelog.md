@@ -1,3 +1,36 @@
+# Version 2027.1.0 (2027-01-01)
+
+## What's Changed
+
+### Added
+
+- **`tests/released_keys.json` and `script/released_keys.py`** keep the keys that consumers can know. A test fails if
+  one is removed.
+- **`make extract-release REL=…`** extracts from the OpenCCU-Base revision a release of OpenCCU pins.
+- **`script/check_wheel.py`** checks the built wheel in the tests and before a release.
+
+### Changed
+
+- **An extractor refuses a result that misses entries of the artifacts it replaces**, names them and changes
+  nothing. `ALLOW_SHRINK=1` accepts it. Before, a file that upstream had renamed gave a smaller archive and exit code 0.
+- **`OUTPUT_DIR` means the data directory for every extractor.** The profile extractor writes to `profiles/` below it.
+- **An interrupted extraction leaves the former files**, and the files of a receiver type that is gone are removed.
+- **`DiagnosisObject.from_wire` accepts a severity or responsibility it does not know** and reads it as `error` or
+  `open`. A diagnosis of a newer openccu-loom stays visible instead of being closed.
+- A code of the diagnosis catalogue has to declare the placeholders its parent's texts use.
+
+### Fixed
+
+- **Order of the HmIP channel settings:** `HEATING_CLIMATECONTROL_TRANSCEIVER`,
+  `HEATING_CLIMATECONTROL_SWITCH_TRANSMITTER`, `ALARM_COND_SWITCH_RECEIVER`, `LEVEL_COMMAND_TRANSMITTER_HUMIDITY` and
+  `LEVEL_COMMAND_TRANSMITTER_TEMPERATURE` have a `parameter_order` now. `SHUTTER_VIRTUAL_RECEIVER` and
+  `ALARM_SWITCH_VIRTUAL_RECEIVER` no longer list parameters of other channel types, and the two option presets
+  `_INLINE_SHUTTER_VIRTUAL_RECEIVER_*` that came with them are gone.
+- An option whose texts depend on another parameter gets no preset, instead of the texts of one case.
+- **31 English texts** have quotation marks and apostrophes instead of control characters.
+- **Texts of 18 receiver types** have umlauts instead of percent escapes (`Bet%E4tigung`).
+- The loaders raise `ValueError` for a document with a missing key, as documented.
+
 # Version 2026.12.14 (2026-12-31)
 
 ## What's Changed

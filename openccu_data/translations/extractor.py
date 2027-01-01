@@ -28,7 +28,8 @@ import os
 from pathlib import Path
 import re
 import sys
-from urllib.parse import unquote
+
+from openccu_data.extraction import compress, read_text, refuse_shrunk, replace_file, unquote_windows
 
 # JS translation files to parse (relative to the WebUI document root)
 _JS_LANG_DIR = "webui/js/lang/{locale}"
@@ -258,13 +259,13 @@ def _fix_js_escape(match: re.Match[str]) -> str:
     return escape[1:]
 
 
-def parse_jquery_extend(content: str, *, locale: str) -> dict[str, str]:
+def parse_jquery_extend(content: str, *, locale: str, name: str = "") -> dict[str, str]:
     """
     Extract key-value pairs from a jQuery.extend JavaScript file.
 
     The regex captures the outer object from jQuery.extend(true, langJSON, {...}).
     This outer object contains locale sub-keys (e.g. {"de": {...}, "en": {...}}).
-    The ``locale`` parameter selects which sub-dict to return.
+    The ``locale`` parameter selects which sub-dict to return, ``name`` is the file for an error.
     """
     match = _JQUERY_EXTEND_RE.search(content)
     if not match:
@@ -295,8 +296,7 @@ def parse_jquery_extend(content: str, *, locale: str) -> dict[str, str]:
     try:
         raw: dict[str, object] = json.loads(json_str)
     except json.JSONDecodeError as err:
-        print(f"  WARNING: JSON parse error: {err}", file=sys.stderr)
-        return {}
+        raise ValueError(f"{name}: JSON parse error, the texts of the whole file would be lost: {err}") from err
 
     # Extract locale-specific sub-dict from the outer object
     locale_val = raw.get(locale)
@@ -368,8 +368,8 @@ def _tag_replacement(match: re.Match[str]) -> str:
 
 def clean_value(value: str) -> str:
     """URL-decode, strip HTML, and normalize whitespace."""
-    # URL-decode (%FC -> ü, etc.) using Latin-1 encoding
-    decoded = unquote(value, encoding="latin-1")
+    # URL-decode (%FC -> ü, etc.)
+    decoded = unquote_windows(value)
     # Decode HTML entities (handles entities with and without semicolons) before
     # the tags are removed, so a tag written with entities does not survive
     decoded = html_module.unescape(decoded)
@@ -419,8 +419,8 @@ def _decode_html_entity(match: re.Match[str]) -> str:
 
 def clean_value_markdown(value: str) -> str:
     """Convert HTML help text to Markdown, URL-decode, and normalize whitespace."""
-    # URL-decode (%FC -> ü, etc.) using Latin-1 encoding
-    decoded = unquote(value, encoding="latin-1")
+    # URL-decode (%FC -> ü, etc.)
+    decoded = unquote_windows(value)
 
     # Decode HTML entities (handles entities with and without semicolons)
     decoded = html_module.unescape(decoded)
@@ -496,7 +496,7 @@ def parse_pname_file(content: str) -> dict[str, str]:
         if not key or not value or key == "at":
             continue
         # Unescape JS string escapes (\" -> ", \\ -> \)
-        value = value.replace('\\"', '"').replace("\\\\", "\\")
+        value = value.replace('\\"', '"').replace("\\”", "”").replace("\\\\", "\\")
         cleaned = clean_value(value)
         if cleaned:
             result[key] = cleaned
@@ -514,10 +514,7 @@ def parse_easymode_tcl_mappings(easymode_dir: Path) -> dict[str, str]:
     mappings: dict[str, str] = {}
 
     for tcl_file in sorted(easymode_dir.rglob("*.tcl")):
-        try:
-            content = tcl_file.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            content = tcl_file.read_text(encoding="iso-8859-1")
+        content = read_text(tcl_file)
 
         lines = content.splitlines()
         for i, line in enumerate(lines):
@@ -575,10 +572,7 @@ def parse_easymode_tcl_option_values(easymode_dir: Path) -> dict[str, dict[int, 
     result: dict[str, dict[int, str]] = {}
 
     for tcl_file in sorted(easymode_dir.rglob("*.tcl")):
-        try:
-            content = tcl_file.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            content = tcl_file.read_text(encoding="iso-8859-1")
+        content = read_text(tcl_file)
 
         lines = content.splitlines()
         current_options: dict[int, str] = {}
@@ -881,11 +875,7 @@ def _resolve_www_root(base_path: Path) -> Path:
 def load_local_file(www_root: Path, relative_path: str) -> str:
     """Load a file from the local OpenCCU-Base checkout."""
     file_path = www_root / relative_path
-    # Some files use ISO-8859-1 encoding (e.g. notTranslated.js)
-    try:
-        return file_path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return file_path.read_text(encoding="iso-8859-1")
+    return read_text(file_path)
 
 
 def _prepare_data(data: dict[str, str]) -> dict[str, str]:
@@ -912,12 +902,9 @@ def load_master_lang_files(
     for js_file in sorted(master_lang_dir.glob("*.js")):
         if _is_help_file(js_file.name):
             continue
-        try:
-            content = js_file.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            content = js_file.read_text(encoding="iso-8859-1")
+        content = read_text(js_file)
 
-        parsed = parse_jquery_extend(content, locale=locale)
+        parsed = parse_jquery_extend(content, locale=locale, name=js_file.name)
         if parsed:
             merged.update(parsed)
 
@@ -940,10 +927,7 @@ def load_pname_files(
         file_path = pname_dir / pname_file
         if not file_path.is_file():
             continue
-        try:
-            content = file_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            content = file_path.read_text(encoding="iso-8859-1")
+        content = read_text(file_path)
 
         parsed = parse_pname_file(content)
         if parsed:
@@ -974,12 +958,9 @@ def load_help_files(
         js_file = master_lang_dir / help_filename
         if not js_file.is_file():
             continue
-        try:
-            content = js_file.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            content = js_file.read_text(encoding="iso-8859-1")
+        content = read_text(js_file)
 
-        parsed = parse_jquery_extend(content, locale=locale)
+        parsed = parse_jquery_extend(content, locale=locale, name=js_file.name)
         # Filter sentinel keys
         for key in _HELP_SENTINEL_KEYS:
             parsed.pop(key, None)
@@ -1015,10 +996,7 @@ def load_profile_localization_files(
         if not loc_dir.is_dir():
             continue
         for txt_file in sorted(loc_dir.glob("*.txt")):
-            try:
-                content = txt_file.read_text(encoding="utf-8")
-            except UnicodeDecodeError:
-                content = txt_file.read_text(encoding="iso-8859-1")
+            content = read_text(txt_file)
 
             parsed = parse_pname_file(content)
             for key, value in parsed.items():
@@ -1072,7 +1050,7 @@ def load_sources_local(
             try:
                 content = load_local_file(www_root, relative_path)
                 raw_contents[js_file] = content
-                parsed = parse_jquery_extend(content, locale=locale)
+                parsed = parse_jquery_extend(content, locale=locale, name=relative_path)
                 locale_data[locale][js_file] = parsed
                 print(f"  {locale}/{js_file}: {len(parsed)} entries")
             except FileNotFoundError:
@@ -1127,10 +1105,7 @@ def load_sources_local(
     options_tcl_path = www_root / "config" / "easymodes" / "etc" / "options.tcl"
     options_tcl_data: dict[str, dict[int, str]] = {}
     if options_tcl_path.is_file():
-        try:
-            options_content = options_tcl_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            options_content = options_tcl_path.read_text(encoding="iso-8859-1")
+        options_content = read_text(options_tcl_path)
         options_tcl_data = parse_options_tcl(options_content)
         print(f"  options.tcl: {len(options_tcl_data)} option types")
 
@@ -1142,10 +1117,7 @@ def load_sources_local(
     devdb_path = www_root / _DEVDB_PATH
     icon_data: dict[str, str] = {}
     if devdb_path.is_file():
-        try:
-            devdb_content = devdb_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            devdb_content = devdb_path.read_text(encoding="iso-8859-1")
+        devdb_content = read_text(devdb_path)
         icon_data = parse_devdb_icon_mapping(devdb_content)
         print(f"  DEVDB.tcl: {len(icon_data)} device icons")
 
@@ -1341,6 +1313,11 @@ def _process_locale(
     print(f"  ui_labels_{locale}: {len(ui_labels_prepared)} entries")
 
 
+def inventory(archive: dict[str, dict[str, str]]) -> dict[str, list[str]]:
+    """Return the entries of each table of an archive."""
+    return {name: list(table) for name, table in archive.items()}
+
+
 def main() -> int:
     """Run the extraction pipeline."""
     # Auto-load .env from project root (does not override existing env vars)
@@ -1363,7 +1340,6 @@ def main() -> int:
     output_dir = Path(output_dir_str)
     if not output_dir.is_absolute():
         output_dir = project_root / output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     # Phase 1: Load sources
     resolved_base = Path(openccubase_path)
@@ -1371,17 +1347,21 @@ def main() -> int:
         resolved_base = project_root / resolved_base
     resolved_base = resolved_base.resolve()
     print(f"Loading sources from {resolved_base} ...")
-    (
-        locale_data,
-        stringtable_mapping,
-        pname_data,
-        easymode_mappings,
-        options_tcl_data,
-        help_data,
-        icon_data,
-        profile_localization_data,
-        easymode_option_values,
-    ) = load_sources_local(resolved_base)
+    try:
+        (
+            locale_data,
+            stringtable_mapping,
+            pname_data,
+            easymode_mappings,
+            options_tcl_data,
+            help_data,
+            icon_data,
+            profile_localization_data,
+            easymode_option_values,
+        ) = load_sources_local(resolved_base)
+    except (OSError, ValueError) as err:
+        print(f"ERROR: {err}; nothing was changed", file=sys.stderr)
+        return 1
 
     print()
 
@@ -1412,13 +1392,12 @@ def main() -> int:
     # Write gzip-compressed archive
     archive_path = output_dir / "translation_extract.json.gz"
     raw = json.dumps(archive, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()
-    # mtime=0 and an empty filename keep the archive reproducible: an unchanged
-    # input must not produce a different file (see the profiles extractor).
-    with (
-        archive_path.open("wb") as raw_fh,
-        gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, compresslevel=9, mtime=0) as gz,
+    former_path = archive_path if archive_path.is_file() else Path(_DEFAULT_OUTPUT_DIR) / archive_path.name
+    if former_path.is_file() and refuse_shrunk(
+        former=inventory(json.loads(gzip.decompress(former_path.read_bytes()))), new=inventory(archive)
     ):
-        gz.write(raw)
+        return 1
+    replace_file(archive_path, compress(raw))
 
     size_kb = archive_path.stat().st_size / 1024
     print(f"\nDone. Archive written to {archive_path} ({size_kb:.0f} KB)")

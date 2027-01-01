@@ -26,6 +26,8 @@ import json
 from types import MappingProxyType
 from typing import Any, Final, Literal, cast, get_args
 
+from openccu_data._documents import damage_is_value_error
+
 _DATA_PACKAGE: Final = "openccu_data.data"
 _FILENAME: Final = "feature_catalog.json"
 SCHEMA_VERSION: Final = 1
@@ -141,6 +143,7 @@ def _read() -> str:
     return files(_DATA_PACKAGE).joinpath(_FILENAME).read_text(encoding="utf-8")
 
 
+@damage_is_value_error
 def parse_feature_catalog(raw: Mapping[str, Any]) -> FeatureCatalog:
     """Validate a catalog document and return it typed."""
     if raw.get("schema_version") != SCHEMA_VERSION:

@@ -129,6 +129,7 @@ ignore = [
     "PLW2901",   # `for` loop variable reassignment is a parsing idiom here
     "S314",      # XML parsing not used; even if added, expat is fine for CCU data
 ]
+"openccu_data/extraction.py" = ["T20"]  # reports to the person who runs an extractor
 "script/*" = ["T20", "S101"]
 "tests/*"  = ["S101", "PLR2004", "T20"]
 

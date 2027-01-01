@@ -118,10 +118,21 @@ OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 | Variable           | Purpose                                                                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENCCUBASE_PATH` | Path to a local source checkout — `www/` (OpenCCU-Base) and `WebUI/www/` (OCCU) layouts both work; relative paths resolve against the repo root |
-| `OUTPUT_DIR`       | Override the default output directory                                                                                                           |
+| `ALLOW_SHRINK`     | `1` accepts a result that misses entries of the artifacts it replaces; without it the run fails and changes nothing                             |
+| `OUTPUT_DIR`       | Override the default output directory; the profiles go to `profiles/` below it                                                                  |
 | `RECEIVERS`        | (`extract_profiles` only) comma-separated list of receiver channel types                                                                        |
 
 `.env` files at the repository root are auto-loaded (existing env vars win).
+
+## What a consumer can rely on
+
+- While the `schema_version` of a document stays, entries and fields are only added. None is
+  removed or renamed. The archives have no `schema_version`; the same holds for the keys of
+  their translation tables, channel types, sender types, option presets and profile ids. The parameters listed
+  for a channel type follow the WebUI. A removal of a wrong entry is named in the changelog.
+  `tests/released_keys.json` lists the keys, and a test compares it with the data.
+- A loader raises `ValueError` for a damaged document.
+- The wheel holds everything below `data/` except `device_images/`, which is only in the repository.
 
 ## CCU diagnosis catalogue
 

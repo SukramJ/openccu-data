@@ -4,4 +4,4 @@ from __future__ import annotations
 
 from typing import Final
 
-VERSION: Final = "2026.12.14"
+VERSION: Final = "2027.1.0"
