@@ -192,6 +192,11 @@ def test_ancestors_follow_parent() -> None:
     raw = copy.deepcopy(raw_diagnosis_catalog())
     raw["codes"]["circuit-open"]["parent"] = "ccu-unreachable"
     raw["codes"]["ccu-unreachable"]["parent"] = "internal"
+    names = {
+        name for code in ("circuit-open", "ccu-unreachable", "internal") for name in raw["codes"][code]["placeholders"]
+    }
+    for code in ("circuit-open", "ccu-unreachable"):
+        raw["codes"][code]["placeholders"] = sorted(names)
     assert parse_diagnosis_catalog(raw).ancestors("circuit-open") == ("ccu-unreachable", "internal")
 
 

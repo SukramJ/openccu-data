@@ -36,6 +36,8 @@ from string import Formatter
 from types import MappingProxyType
 from typing import Any, Final, Literal, cast, get_args
 
+from openccu_data._documents import damage_is_value_error
+
 _DATA_PACKAGE: Final = "openccu_data.data"
 _CATALOG_FILENAME: Final = "diagnosis_catalog.json"
 _FIXTURES_DIR: Final = "diagnosis_fixtures"
@@ -180,6 +182,7 @@ def diagnosis_catalog() -> DiagnosisCatalog:
     return parse_diagnosis_catalog(raw_diagnosis_catalog())
 
 
+@damage_is_value_error
 def parse_diagnosis_catalog(raw: Mapping[str, Any]) -> DiagnosisCatalog:
     """Validate a catalogue document and return it typed."""
     if raw.get("schema_version") != SCHEMA_VERSION:
@@ -270,6 +273,11 @@ def _check_parents(codes: Mapping[str, Diagnosis]) -> None:
                 raise ValueError(f"{seen[-1]}.parent: {parent!r} is not a code of the catalogue")
             if parent in seen:
                 raise ValueError(f"{code}: parent chain has a cycle: {' -> '.join([*seen, parent])}")
+            # A consumer that does not know the code shows the text of an ancestor
+            texts = [codes[parent].summary, *(step.text for step in codes[parent].steps)]
+            used = frozenset[str]().union(*(placeholders_used(value) for text in texts for value in text.values()))
+            if undeclared := used - set(entry.placeholders):
+                raise ValueError(f"{code}: placeholders of {parent!r} are not declared: {sorted(undeclared)}")
             seen.append(parent)
             parent = codes[parent].parent
 
@@ -355,6 +363,7 @@ def redaction_rules() -> RedactionRules:
     return parse_redaction_rules(raw_redaction_rules())
 
 
+@damage_is_value_error
 def parse_redaction_rules(raw: Mapping[str, Any]) -> RedactionRules:
     """Validate a redaction rule document and return it typed."""
     if raw.get("schema_version") != REDACTION_SCHEMA_VERSION:
@@ -389,6 +398,9 @@ def parse_redaction_rules(raw: Mapping[str, Any]) -> RedactionRules:
         scrubber.append(ScrubStep(step=entry["step"], pattern=pattern, token_class=cls))
     if not scrubber or scrubber[0].step != "known_identifiers":
         raise ValueError("scrubber: known identifiers must run first")
+    min_length = raw["known_identifier_min_length"]
+    if not isinstance(min_length, int) or isinstance(min_length, bool):
+        raise ValueError(f"known_identifier_min_length: expected a number, got {min_length!r}")
     return RedactionRules(
         schema_version=REDACTION_SCHEMA_VERSION,
         token_format=token["format"],
@@ -400,7 +412,7 @@ def parse_redaction_rules(raw: Mapping[str, Any]) -> RedactionRules:
         interface_id_keys=interface_id_keys,
         descriptive_keys=descriptive,
         plain_values=frozenset(raw["plain_values"]),
-        known_identifier_min_length=raw["known_identifier_min_length"],
+        known_identifier_min_length=min_length,
         scrubber=tuple(scrubber),
     )
 
