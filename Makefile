@@ -10,7 +10,7 @@ RUN := script/run-in-env.sh
 .DEFAULT_GOAL := help
 
 .PHONY: help setup install test coverage lint format typecheck prek check \
-	extract-easymodes extract-translations extract-profiles extract-device-images extract render-drawings clean
+	extract-easymodes extract-translations extract-profiles extract-device-images extract extract-release render-drawings clean
 
 help:  ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage: make <target>\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -58,7 +58,13 @@ render-drawings:  ## Render artwork/homebrew_device_images/*.svg to device_image
 		rsvg-convert -w 250 -h 250 "$$f" -o "openccu_data/data/device_images/250/$$(basename "$$f" .svg).png" || exit 1; \
 	done
 
+# extract-device-images reads what extract-translations writes
+.NOTPARALLEL:
+
 extract: extract-easymodes extract-translations extract-profiles extract-device-images  ## Run all extractors
+
+extract-release:  ## Extract from the source a release of OpenCCU pins (REL=3.89.16.20261223)
+	script/extract_release.sh "$(REL)"
 
 clean:  ## Remove build artifacts and tool caches
 	rm -rf build/ dist/ *.egg-info .pytest_cache .mypy_cache .ruff_cache .coverage

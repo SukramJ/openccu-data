@@ -23,9 +23,9 @@ Before anything in the output tree changes, the source is checked: a symbolic
 link (a linked directory included) and a ``*.png`` to copy that does not begin
 with the PNG signature are listed, and the run fails with a non-zero exit code.
 
-After copying, every filename referenced by ``device_icons`` must exist in the
-output tree. A missing file is listed and the run fails with a non-zero exit
-code; a new homebrew image has to be drawn first.
+The same holds if a filename referenced by ``device_icons`` is neither in the
+source nor one of the own drawings; a new homebrew image has to be drawn first.
+An image that is gone upstream needs ``ALLOW_SHRINK=1``.
 
 Usage:
     OPENCCUBASE_PATH=/path/to/OpenCCU-Base openccu-extract-device-images
@@ -44,8 +44,9 @@ import gzip
 import json
 import os
 from pathlib import Path
-import shutil
 import sys
+
+from openccu_data.extraction import refuse_shrunk, replace_file
 
 # Image directory below the WebUI document root. Only the 250 px variant is
 # extracted; the WebUI's device views use it as well.
@@ -140,23 +141,21 @@ def copy_images(source_dir: Path, target_dir: Path) -> list[str]:
     Images for which ``is_excluded`` holds are skipped, and the own drawings of
     those names in ``target_dir`` are kept.
 
-    Everything else in the target is cleared first so an image removed upstream does not linger.
+    An image that is gone upstream is removed last, so an interruption never leaves fewer images.
     Return the copied paths relative to ``target_dir`` (POSIX separators, sorted).
     """
-    for old in target_dir.rglob("*"):
-        if old.is_file() and not is_excluded(old.name):
-            old.unlink()
     copied: list[str] = []
     for src in sorted(source_dir.rglob("*.png")):
         rel = src.relative_to(source_dir)
         if not src.is_file() or is_excluded(rel.as_posix()):
             continue
-        dst = target_dir / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        # copyfile copies content only; no metadata, so the committed tree
-        # does not depend on the checkout's timestamps or modes.
-        shutil.copyfile(src, dst)
+        # Content only, no metadata, so the committed tree does not depend on
+        # the checkout's timestamps or modes.
+        replace_file(target_dir / rel, src.read_bytes())
         copied.append(rel.as_posix())
+    for old in target_dir.rglob("*"):
+        if old.is_file() and not is_excluded(old.name) and old.relative_to(target_dir).as_posix() not in copied:
+            old.unlink()
     return copied
 
 
@@ -214,26 +213,32 @@ def main() -> int:
         output_dir = project_root / output_dir
     target_dir = output_dir / _OUTPUT_SUBDIR
 
-    print(f"Copying device images from {source_dir} ...")
-    copied = copy_images(source_dir, target_dir)
-    total_bytes = sum((target_dir / rel).stat().st_size for rel in copied)
-    print(f"  {len(copied)} images, {total_bytes / 1024:.0f} KB -> {target_dir}")
-
     archive_path = output_dir / _TRANSLATION_ARCHIVE
     if not archive_path.is_file():
         print(f"ERROR: {archive_path} not found; run the translation extractor first.", file=sys.stderr)
         return 1
     device_icons = load_device_icons(archive_path)
-    available = {path.relative_to(target_dir).as_posix() for path in target_dir.rglob("*.png")}
-    missing = missing_images(device_icons, available)
-    if missing:
+
+    former = {path.relative_to(target_dir).as_posix() for path in target_dir.rglob("*.png")}
+    new = {path.relative_to(source_dir).as_posix() for path in source_dir.rglob("*.png")}
+    new = {name for name in new if not is_excluded(name)}
+    if missing := missing_images(device_icons, new | {name for name in former if is_excluded(name)}):
         print(
-            f"ERROR: {len(missing)} image(s) referenced by {_DEVICE_ICONS_KEY} are missing:",
+            f"ERROR: {len(missing)} image(s) referenced by {_DEVICE_ICONS_KEY} are missing, nothing was changed:",
             file=sys.stderr,
         )
         for filename, models in missing.items():
             print(f"  {filename}  (models: {', '.join(models)})", file=sys.stderr)
         return 1
+    if refuse_shrunk(
+        former={name: 1 for name in former if not is_excluded(name)}, new=dict.fromkeys(new, 1), tolerance=0
+    ):
+        return 1
+
+    print(f"Copying device images from {source_dir} ...")
+    copied = copy_images(source_dir, target_dir)
+    total_bytes = sum((target_dir / rel).stat().st_size for rel in copied)
+    print(f"  {len(copied)} images, {total_bytes / 1024:.0f} KB -> {target_dir}")
 
     referenced = set(device_icons.values())
     drawings = sum(is_excluded(filename) for filename in referenced)

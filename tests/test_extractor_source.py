@@ -44,6 +44,8 @@ def requests(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[Any]:
     for name in ("OPENCCUBASE_PATH", "CCU_URL", "RECEIVERS"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OUTPUT_DIR", str(tmp_path / "out"))
+    # The minimal checkout gives less than the packaged data
+    monkeypatch.setenv("ALLOW_SHRINK", "1")
     for module in _EXTRACTORS:
         monkeypatch.setattr(module, "_load_dotenv", lambda _path: None)
     return sent

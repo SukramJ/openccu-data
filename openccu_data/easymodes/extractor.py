@@ -30,6 +30,8 @@ import re
 import sys
 from typing import Any
 
+from openccu_data.extraction import compress, read_text, refuse_shrunk, replace_file
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -99,10 +101,7 @@ _RE_GET_TEXTFIELD = re.compile(
     r"getTextField\s+\$?param\s+",
     re.MULTILINE,
 )
-_RE_PROC_DEF = re.compile(
-    r"^proc\s+(get[A-Za-z_]+)\s+\{([^}]*)\}\s*\{",
-    re.MULTILINE,
-)
+_RE_PROC_DEF = re.compile(r"^[ \t]*proc[ \t]+(\w+)[ \t]+(?=\{)", re.MULTILINE)
 _RE_HMIP_FUNC_CALL = re.compile(
     r"\[(get[A-Za-z_]+)\s+\$chn\b",
 )
@@ -182,11 +181,8 @@ def _load_dotenv(env_file: Path) -> None:
 
 
 def _read_file(path: Path) -> str:
-    """Read file with UTF-8, fallback to ISO-8859-1."""
-    try:
-        return path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return path.read_text(encoding="iso-8859-1")
+    """Read a source file."""
+    return read_text(path)
 
 
 def _parse_tcl_value(
@@ -488,7 +484,14 @@ def _split_procs(content: str) -> dict[str, str]:
     matches = list(_RE_PROC_DEF.finditer(content))
     for i, m in enumerate(matches):
         name = m.group(1)
-        body_start = m.end()
+        # An argument can have a default value in braces of its own: {chn p {url ""}}
+        depth = 0
+        arguments_end = m.end()
+        for arguments_end in range(m.end(), len(content)):
+            depth += {"{": 1, "}": -1}.get(content[arguments_end], 0)
+            if depth == 0:
+                break
+        body_start = content.find("{", arguments_end + 1) + 1
         # Body extends until the next proc definition or end of file
         body_end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
         procs[name] = content[body_start:body_end]
@@ -1004,13 +1007,29 @@ def load_local(openccubase_path: Path) -> tuple[dict[str, dict[str, Any]], dict[
 # ---------------------------------------------------------------------------
 
 
+def inventory(archive: dict[str, Any]) -> dict[str, int]:
+    """Return how much an archive holds."""
+    sender_types = [
+        (name, sender_type)
+        for channel in archive["channel_metadata"].values()
+        for name, sender_type in channel["sender_types"].items()
+    ]
+    return {
+        "channel types": len(archive["channel_metadata"]),
+        "sender types": len(sender_types),
+        "channel types with _MASTER": sum(name == "_MASTER" for name, _ in sender_types),
+        "ordered parameters": sum(len(sender_type.get("parameter_order", ())) for _, sender_type in sender_types),
+        "option presets": len(archive["option_presets"]),
+        "cross validations": len(archive["cross_validations"]["rules"]),
+    }
+
+
 def generate_output(
     channel_metadata: dict[str, dict[str, Any]],
     option_presets: dict[str, Any],
     output_dir: Path,
-) -> None:
-    """Generate a single gzip-compressed JSON archive."""
-    output_dir.mkdir(parents=True, exist_ok=True)
+) -> bool:
+    """Generate a single gzip-compressed JSON archive. Return False if the result is refused."""
     archive_path = output_dir / "easymode_extract.json.gz"
 
     archive = {
@@ -1020,13 +1039,12 @@ def generate_output(
     }
 
     raw = json.dumps(archive, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()
-    # mtime=0 and an empty filename keep the archive reproducible: an unchanged
-    # input must not produce a different file (see the profiles extractor).
-    with (
-        archive_path.open("wb") as raw_fh,
-        gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, compresslevel=9, mtime=0) as gz,
+    former_path = archive_path if archive_path.is_file() else Path(_DEFAULT_OUTPUT_DIR) / archive_path.name
+    if former_path.is_file() and refuse_shrunk(
+        former=inventory(json.loads(gzip.decompress(former_path.read_bytes()))), new=inventory(archive)
     ):
-        gz.write(raw)
+        return False
+    replace_file(archive_path, compress(raw))
 
     size_kb = archive_path.stat().st_size / 1024
     print(f"\nWriting output to {archive_path}")
@@ -1034,6 +1052,7 @@ def generate_output(
     print(f"  {len(option_presets)} option preset types")
     print(f"  {len(_CROSS_VALIDATION_RULES)} cross-validation rules")
     print(f"  Archive size: {size_kb:.0f} KB")
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -1073,7 +1092,8 @@ def main() -> int:
         print("ERROR: No data extracted.", file=sys.stderr)
         return 1
 
-    generate_output(channel_metadata, option_presets, output_dir)
+    if not generate_output(channel_metadata, option_presets, output_dir):
+        return 1
 
     print(f"\nDone. Easymode archive written to {output_dir}/easymode_extract.json.gz")
     return 0
