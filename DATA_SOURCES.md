@@ -37,9 +37,9 @@ OPENCCUBASE_PATH="$SRC" make extract
 `make extract` without `OPENCCUBASE_PATH` reads the checkout `.env` names, on
 whatever revision it is.
 
-An extractor compares its result with the artifacts it would replace. If something
-became smaller (a table, a receiver type, an image), it lists the numbers, ends with
-exit code 1 and changes nothing. The usual reason is a source file that was moved or
+An extractor compares its result with the artifacts it would replace. If an
+entry is missing (a text, a parameter, an image), it names the first ones of each table,
+ends with exit code 1 and changes nothing. The usual reason is a source file that was moved or
 renamed upstream, so the extractor has to follow. Only if the data are really gone
 upstream, run it again with `ALLOW_SHRINK=1`.
 

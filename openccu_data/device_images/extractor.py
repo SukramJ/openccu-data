@@ -144,6 +144,12 @@ def copy_images(source_dir: Path, target_dir: Path) -> list[str]:
     An image that is gone upstream is removed last, so an interruption never leaves fewer images.
     Return the copied paths relative to ``target_dir`` (POSIX separators, sorted).
     """
+    names = {src.relative_to(source_dir).as_posix() for src in source_dir.rglob("*.png")}
+    folded = {name.casefold() for name in names}
+    for old in list(target_dir.rglob("*.png")):
+        # A file system that ignores case would keep the former name
+        if (rel_old := old.relative_to(target_dir).as_posix()) not in names and rel_old.casefold() in folded:
+            old.unlink()
     copied: list[str] = []
     for src in sorted(source_dir.rglob("*.png")):
         rel = src.relative_to(source_dir)
@@ -219,10 +225,12 @@ def main() -> int:
         return 1
     device_icons = load_device_icons(archive_path)
 
+    packaged_dir = Path(_DEFAULT_OUTPUT_DIR) / _OUTPUT_SUBDIR
+    drawings = {path.name: path for path in packaged_dir.glob("*.png") if is_excluded(path.name)}
     former = {path.relative_to(target_dir).as_posix() for path in target_dir.rglob("*.png")}
     new = {path.relative_to(source_dir).as_posix() for path in source_dir.rglob("*.png")}
     new = {name for name in new if not is_excluded(name)}
-    if missing := missing_images(device_icons, new | {name for name in former if is_excluded(name)}):
+    if missing := missing_images(device_icons, new | set(drawings) | {name for name in former if is_excluded(name)}):
         print(
             f"ERROR: {len(missing)} image(s) referenced by {_DEVICE_ICONS_KEY} are missing, nothing was changed:",
             file=sys.stderr,
@@ -230,20 +238,21 @@ def main() -> int:
         for filename, models in missing.items():
             print(f"  {filename}  (models: {', '.join(models)})", file=sys.stderr)
         return 1
-    if refuse_shrunk(
-        former={name: 1 for name in former if not is_excluded(name)}, new=dict.fromkeys(new, 1), tolerance=0
-    ):
+    if refuse_shrunk(former={"images": {name for name in former if not is_excluded(name)}}, new={"images": new}):
         return 1
 
     print(f"Copying device images from {source_dir} ...")
     copied = copy_images(source_dir, target_dir)
+    for name, drawing in drawings.items():
+        # A new output directory gets the own drawings, which the source does not have
+        if not (target_dir / name).exists():
+            replace_file(target_dir / name, drawing.read_bytes())
     total_bytes = sum((target_dir / rel).stat().st_size for rel in copied)
     print(f"  {len(copied)} images, {total_bytes / 1024:.0f} KB -> {target_dir}")
 
     referenced = set(device_icons.values())
-    drawings = sum(is_excluded(filename) for filename in referenced)
     print(f"  all {len(referenced)} images referenced by {len(device_icons)} {_DEVICE_ICONS_KEY} entries present")
-    print(f"  {drawings} of them are own drawings")
+    print(f"  {sum(map(is_excluded, referenced))} of them are own drawings")
     print("\nDone.")
     return 0
 

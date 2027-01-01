@@ -49,7 +49,7 @@ def collect() -> dict[str, list[str]]:
         "redaction_rules.classes": list(redaction["classes"]),
         "redaction_rules.steps": sorted({step["step"] for step in redaction["scrubber"]}),
         "device_semantics": [key for key in semantics if not key.startswith("_")],
-        "translation_extract": list(translations),
+        **{f"translation_extract.{table}": list(entries) for table, entries in translations.items()},
         "easymode_extract": list(easymodes),
         "easymode_extract.option_presets": list(easymodes["option_presets"]),
         "easymode_extract.rules": [rule["id"] for rule in easymodes["cross_validations"]["rules"]],

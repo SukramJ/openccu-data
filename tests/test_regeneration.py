@@ -116,6 +116,9 @@ def _replace(pattern: str, old: str, new: str) -> Callable[[Path], None]:
         (easymodes, _remove("config/easymodes/etc/options.tcl")),
         (easymodes, _remove("config/easymodes/etc/hmipChannelConfigDialogs.tcl")),
         (easymodes, _remove("config/easymodes/hmip")),
+        (easymodes, _remove("config/easymodes/hmip/SECOND.tcl")),
+        (profiles, _remove("config/easymodes/SWITCH/localization/de/KEY.txt")),
+        (profiles, _remove("config/easymodes/SWITCH/localization/en/KEY.txt")),
         (easymodes, _replace("config/easymodes/etc/hmip*.tcl", "proc getSecond", "proc getRenamed")),
         (translations, _replace("**/translate.lang.js", "langJSON", "langRenamed")),
         (translations, _replace("**/translate.lang.js", "}}", "}")),
@@ -178,8 +181,29 @@ def test_interrupted_write(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_shrunk() -> None:
-    assert shrunk(former={"a": 100, "b": 100, "c": 1}, new={"a": 98, "b": 97}) == ["b: 100 -> 97", "c: 1 -> 0"]
-    assert not refuse_shrunk(former={"a": 1}, new={"a": 1, "b": 1})
+    former = {"a": ["x", "y"], "b": ["z"], "c": list("123456")}
+    assert shrunk(former=former, new={"a": ["y", "new", "more"]}) == [
+        "a: 1 of 2 missing: x",
+        "b: 1 of 1 missing: z",
+        "c: 6 of 6 missing: 1, 2, 3, 4, 5, ...",
+    ]
+    assert not refuse_shrunk(former={"a": ["x"]}, new={"a": ["x", "y"], "b": ["z"]})
+
+
+def test_profile_texts_have_no_escapes() -> None:
+    """The sources write some umlauts as percent escapes."""
+    assert profiles._parse_loc_content('"text" : "Bei Bet%E4tigung zu 50 %"') == {"text": "Bei Betätigung zu 50 %"}
+
+
+def test_image_renamed_in_case_only(tmp_path: Path) -> None:
+    """The new name is there afterwards, also on a file system that ignores case."""
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.mkdir()
+    target.mkdir()
+    (source / "100_RC.png").write_bytes(_PNG)
+    (target / "100_rc.png").write_bytes(_PNG)
+    assert device_images.copy_images(source, target) == ["100_RC.png"]
+    assert [path.name for path in target.iterdir()] == ["100_RC.png"]
 
 
 def test_dialogs_are_split_at_every_proc(config: Path) -> None:

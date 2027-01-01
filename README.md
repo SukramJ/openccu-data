@@ -118,7 +118,7 @@ OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 | Variable           | Purpose                                                                                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENCCUBASE_PATH` | Path to a local source checkout — `www/` (OpenCCU-Base) and `WebUI/www/` (OCCU) layouts both work; relative paths resolve against the repo root |
-| `ALLOW_SHRINK`     | `1` accepts a result that holds less than the artifacts it replaces; without it the run fails and changes nothing                               |
+| `ALLOW_SHRINK`     | `1` accepts a result that misses entries of the artifacts it replaces; without it the run fails and changes nothing                             |
 | `OUTPUT_DIR`       | Override the default output directory; the profiles go to `profiles/` below it                                                                  |
 | `RECEIVERS`        | (`extract_profiles` only) comma-separated list of receiver channel types                                                                        |
 
@@ -127,8 +127,9 @@ OPENCCUBASE_PATH=/path/to/OpenCCU-Base python script/extract_device_images.py
 ## What a consumer can rely on
 
 - While the `schema_version` of a document stays, entries and fields are only added. None is
-  removed or renamed. The archives have no `schema_version`; the same holds for their tables,
-  channel types, sender types and profile ids. A removal of a wrong entry is named in the changelog.
+  removed or renamed. The archives have no `schema_version`; the same holds for the keys of
+  their translation tables, channel types, sender types, option presets and profile ids. The parameters listed
+  for a channel type follow the WebUI. A removal of a wrong entry is named in the changelog.
   `tests/released_keys.json` lists the keys, and a test compares it with the data.
 - A loader raises `ValueError` for a damaged document.
 - The wheel holds everything below `data/` except `device_images/`, which is only in the repository.

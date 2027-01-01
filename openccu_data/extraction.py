@@ -3,12 +3,12 @@ Shared by the extractors: reading the sources and replacing the artifacts.
 
 An extraction that reads an incomplete or changed source ends with less data and no error of
 its own. So the result is compared with the artifacts it would replace, and is refused if
-something became smaller. Nothing is written before that, and each file is replaced as a whole.
+an entry is missing. Nothing is written before that, and each file is replaced as a whole.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 import gzip
 import os
 from pathlib import Path
@@ -16,10 +16,10 @@ import sys
 from typing import Final
 from urllib.parse import unquote_to_bytes
 
-# Set to 1 to take a result that is smaller than the former one
+# Set to 1 to take a result that misses entries of the former one
 ALLOW_SHRINK: Final = "ALLOW_SHRINK"
-# A revision of the source removes single texts; more than this share is a source that was not read
-_TOLERANCE: Final = 0.02
+# So many missing entries are named for each table
+_NAMED: Final = 5
 
 
 def decode(raw: bytes) -> str:
@@ -58,22 +58,23 @@ def _decode_windows(raw: bytes) -> str:
     return "".join(bytes([byte]).decode("cp1252", errors="ignore") or chr(byte) for byte in raw)
 
 
-def shrunk(*, former: Mapping[str, int], new: Mapping[str, int], tolerance: float = _TOLERANCE) -> list[str]:
-    """Return what the new result has less of than the former one, as lines for a person."""
-    return [
-        f"{name}: {count} -> {new.get(name, 0)}"
-        for name, count in sorted(former.items())
-        if new.get(name, 0) < count * (1 - tolerance)
-    ]
+def shrunk(*, former: Mapping[str, Collection[str]], new: Mapping[str, Collection[str]]) -> list[str]:
+    """Return which entries of the former result the new one does not have, as lines for a person."""
+    lines: list[str] = []
+    for name, entries in sorted(former.items()):
+        if missing := sorted(set(entries) - set(new.get(name, ()))):
+            more = ", ..." if len(missing) > _NAMED else ""
+            lines.append(f"{name}: {len(missing)} of {len(entries)} missing: {', '.join(missing[:_NAMED])}{more}")
+    return lines
 
 
-def refuse_shrunk(*, former: Mapping[str, int], new: Mapping[str, int], tolerance: float = _TOLERANCE) -> bool:
-    """Report a result that is smaller than the former one, and return whether it has to be refused."""
-    if not (lines := shrunk(former=former, new=new, tolerance=tolerance)):
+def refuse_shrunk(*, former: Mapping[str, Collection[str]], new: Mapping[str, Collection[str]]) -> bool:
+    """Report entries the new result does not have, and return whether it has to be refused."""
+    if not (lines := shrunk(former=former, new=new)):
         return False
     allowed = os.environ.get(ALLOW_SHRINK) == "1"
     print(
-        f"{'NOTICE' if allowed else 'ERROR'}: the source gives less than the artifacts hold"
+        f"{'NOTICE' if allowed else 'ERROR'}: the source does not give everything the artifacts hold"
         f"{'' if allowed else f'; nothing was changed. If that is right, set {ALLOW_SHRINK}=1'}:",
         file=sys.stderr,
     )

@@ -259,13 +259,13 @@ def _fix_js_escape(match: re.Match[str]) -> str:
     return escape[1:]
 
 
-def parse_jquery_extend(content: str, *, locale: str) -> dict[str, str]:
+def parse_jquery_extend(content: str, *, locale: str, name: str = "") -> dict[str, str]:
     """
     Extract key-value pairs from a jQuery.extend JavaScript file.
 
     The regex captures the outer object from jQuery.extend(true, langJSON, {...}).
     This outer object contains locale sub-keys (e.g. {"de": {...}, "en": {...}}).
-    The ``locale`` parameter selects which sub-dict to return.
+    The ``locale`` parameter selects which sub-dict to return, ``name`` is the file for an error.
     """
     match = _JQUERY_EXTEND_RE.search(content)
     if not match:
@@ -296,7 +296,7 @@ def parse_jquery_extend(content: str, *, locale: str) -> dict[str, str]:
     try:
         raw: dict[str, object] = json.loads(json_str)
     except json.JSONDecodeError as err:
-        raise ValueError(f"JSON parse error, the texts of a whole file would be lost: {err}") from err
+        raise ValueError(f"{name}: JSON parse error, the texts of the whole file would be lost: {err}") from err
 
     # Extract locale-specific sub-dict from the outer object
     locale_val = raw.get(locale)
@@ -904,7 +904,7 @@ def load_master_lang_files(
             continue
         content = read_text(js_file)
 
-        parsed = parse_jquery_extend(content, locale=locale)
+        parsed = parse_jquery_extend(content, locale=locale, name=js_file.name)
         if parsed:
             merged.update(parsed)
 
@@ -960,7 +960,7 @@ def load_help_files(
             continue
         content = read_text(js_file)
 
-        parsed = parse_jquery_extend(content, locale=locale)
+        parsed = parse_jquery_extend(content, locale=locale, name=js_file.name)
         # Filter sentinel keys
         for key in _HELP_SENTINEL_KEYS:
             parsed.pop(key, None)
@@ -1050,7 +1050,7 @@ def load_sources_local(
             try:
                 content = load_local_file(www_root, relative_path)
                 raw_contents[js_file] = content
-                parsed = parse_jquery_extend(content, locale=locale)
+                parsed = parse_jquery_extend(content, locale=locale, name=relative_path)
                 locale_data[locale][js_file] = parsed
                 print(f"  {locale}/{js_file}: {len(parsed)} entries")
             except FileNotFoundError:
@@ -1313,9 +1313,9 @@ def _process_locale(
     print(f"  ui_labels_{locale}: {len(ui_labels_prepared)} entries")
 
 
-def inventory(archive: dict[str, dict[str, str]]) -> dict[str, int]:
-    """Return how many entries each table of an archive holds."""
-    return {name: len(table) for name, table in archive.items()}
+def inventory(archive: dict[str, dict[str, str]]) -> dict[str, list[str]]:
+    """Return the entries of each table of an archive."""
+    return {name: list(table) for name, table in archive.items()}
 
 
 def main() -> int:

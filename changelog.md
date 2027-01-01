@@ -11,7 +11,7 @@
 
 ### Changed
 
-- **An extractor refuses a result that is smaller than the artifacts it replaces**, lists what is missing and changes
+- **An extractor refuses a result that misses entries of the artifacts it replaces**, names them and changes
   nothing. `ALLOW_SHRINK=1` accepts it. Before, a file that upstream had renamed gave a smaller archive and exit code 0.
 - **`OUTPUT_DIR` means the data directory for every extractor.** The profile extractor writes to `profiles/` below it.
 - **An interrupted extraction leaves the former files**, and the files of a receiver type that is gone are removed.
@@ -28,6 +28,7 @@
   `_INLINE_SHUTTER_VIRTUAL_RECEIVER_*` that came with them are gone.
 - An option whose texts depend on another parameter gets no preset, instead of the texts of one case.
 - **31 English texts** have quotation marks and apostrophes instead of control characters.
+- **Texts of 18 receiver types** have umlauts instead of percent escapes (`Bet%E4tigung`).
 - The loaders raise `ValueError` for a document with a missing key, as documented.
 
 # Version 2026.12.14 (2026-12-31)

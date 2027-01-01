@@ -1013,20 +1013,23 @@ def load_local(openccubase_path: Path) -> tuple[dict[str, dict[str, Any]], dict[
 # ---------------------------------------------------------------------------
 
 
-def inventory(archive: dict[str, Any]) -> dict[str, int]:
-    """Return how much an archive holds."""
+def inventory(archive: dict[str, Any]) -> dict[str, list[str]]:
+    """Return the entries an archive holds, by table."""
     sender_types = [
-        (name, sender_type)
-        for channel in archive["channel_metadata"].values()
+        (f"{channel_type}: {name}", sender_type)
+        for channel_type, channel in archive["channel_metadata"].items()
         for name, sender_type in channel["sender_types"].items()
     ]
     return {
-        "channel types": len(archive["channel_metadata"]),
-        "sender types": len(sender_types),
-        "channel types with _MASTER": sum(name == "_MASTER" for name, _ in sender_types),
-        "ordered parameters": sum(len(sender_type.get("parameter_order", ())) for _, sender_type in sender_types),
-        "option presets": len(archive["option_presets"]),
-        "cross validations": len(archive["cross_validations"]["rules"]),
+        "channel types": list(archive["channel_metadata"]),
+        "sender types": [name for name, _ in sender_types],
+        "ordered parameters": [
+            f"{name}: {parameter}"
+            for name, sender_type in sender_types
+            for parameter in sender_type.get("parameter_order", ())
+        ],
+        "option presets": list(archive["option_presets"]),
+        "cross validations": [rule["id"] for rule in archive["cross_validations"]["rules"]],
     }
 
 

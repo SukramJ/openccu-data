@@ -34,7 +34,7 @@ import re
 import sys
 from typing import Any
 
-from openccu_data.extraction import compress, read_text, refuse_shrunk, replace_file
+from openccu_data.extraction import compress, read_text, refuse_shrunk, replace_file, unquote_windows
 
 # Regex patterns for TCL parsing
 _PROFILES_MAP_RE = re.compile(r'set\s+PROFILES_MAP\((\d+)\)\s+"?\\?\$\{(\w+)\}"?')
@@ -243,7 +243,7 @@ def _parse_loc_content(content: str) -> dict[str, str]:
         # Every value is cleaned, not just the ones that open with a tag:
         # "Bew&auml;sserungsaktor" carries neither a tag nor a backslash,
         # which is exactly how the references survived into the artefacts.
-        result[match.group(1)] = _strip_html(match.group(2))
+        result[match.group(1)] = _strip_html(unquote_windows(match.group(2)))
     return result
 
 
@@ -574,18 +574,33 @@ def _load_dotenv(env_file: Path) -> None:
             os.environ[key] = value
 
 
-def inventory(results: dict[str, dict[str, Any]], aliases: dict[str, str]) -> dict[str, int]:
-    """Return how much the profiles of each receiver type hold."""
-    counts = {"aliases": len(aliases)}
+def inventory(results: dict[str, dict[str, Any]], aliases: dict[str, str]) -> dict[str, list[str]]:
+    """Return the entries of each receiver type. A German text counts if it is not the English one it falls back to."""
+    entries = {"aliases": [f"{alias} = {target}" for alias, target in aliases.items()]}
     for receiver_type, senders in results.items():
-        profiles = [profile for sender in senders.values() for profile in sender["profiles"]]
-        counts[f"{receiver_type}: sender types"] = len(senders)
-        counts[f"{receiver_type}: profiles"] = len(profiles)
-        counts[f"{receiver_type}: names"] = sum(
-            not name.startswith("Profile ") for profile in profiles for name in profile["name"].values()
-        )
-        counts[f"{receiver_type}: parameters"] = sum(len(profile.get("params", ())) for profile in profiles)
-    return counts
+        profiles = [
+            (f"{sender_type} {profile['id']}", profile)
+            for sender_type, sender in senders.items()
+            for profile in sender["profiles"]
+        ]
+        entries[f"{receiver_type}: sender types"] = list(senders)
+        entries[f"{receiver_type}: profiles"] = [key for key, _ in profiles]
+        entries[f"{receiver_type}: names"] = [
+            f"{key} {locale}"
+            for key, profile in profiles
+            for locale, name in profile["name"].items()
+            if not name.startswith("Profile ") and (locale == "en" or name != profile["name"].get("en"))
+        ]
+        entries[f"{receiver_type}: descriptions"] = [
+            f"{key} {locale}"
+            for key, profile in profiles
+            for locale, description in profile.get("description", {}).items()
+            if description and (locale == "en" or description != profile["description"].get("en"))
+        ]
+        entries[f"{receiver_type}: parameters"] = [
+            f"{key} {parameter}" for key, profile in profiles for parameter in profile.get("params", ())
+        ]
+    return entries
 
 
 def main() -> int:
@@ -662,7 +677,7 @@ def main() -> int:
     former_aliases = (
         json.loads(former_aliases_file.read_text(encoding="utf-8")) if former_aliases_file.is_file() else {}
     )
-    if refuse_shrunk(former=inventory(former, former_aliases), new=inventory(results, aliases), tolerance=0):
+    if refuse_shrunk(former=inventory(former, former_aliases), new=inventory(results, aliases)):
         return 1
 
     for receiver_type, data in results.items():
