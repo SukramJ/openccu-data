@@ -36,6 +36,10 @@ jobs:
       - name: Run tests with coverage
         run: |
           pytest tests/ --cov=openccu_data --cov-report=xml --cov-report=term-missing
+      - name: Check the wheel
+        run: |
+          pip wheel . --no-deps --wheel-dir dist-check
+          python script/check_wheel.py dist-check/*.whl
       - name: Upload coverage to Codecov
         if: matrix.python-version == '3.14'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
