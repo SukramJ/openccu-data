@@ -74,7 +74,7 @@ homematicip_local pins exact versions of all packages. aiohomematic, aiohomemati
 
 ## Slices
 
-| #   | Slice (event, process)                                                         | Files                                                       | Catalogue topics | Last audit |
-| --- | ------------------------------------------------------------------------------ | ----------------------------------------------------------- | ---------------- | ---------- |
-| 1   | A new release of the data meets consumers: keys, formats, content of the wheel | `openccu_data/*.py`, `openccu_data/data/`, `pyproject.toml` | A, C, I, J, M    | -          |
-| 2   | Regeneration that is interrupted or reads an incomplete source                 | `openccu_data/*/extractor.py`, `script/`, `Makefile`        | C, I             | -          |
+| #   | Slice (event, process)                                                         | Files                                                       | Catalogue topics | Last audit           |
+| --- | ------------------------------------------------------------------------------ | ----------------------------------------------------------- | ---------------- | -------------------- |
+| 1   | A new release of the data meets consumers: keys, formats, content of the wheel | `openccu_data/*.py`, `openccu_data/data/`, `pyproject.toml` | A, C, I, J, M    | 2027-01-01, aa5cd2d7 |
+| 2   | Regeneration that is interrupted or reads an incomplete source                 | `openccu_data/*/extractor.py`, `script/`, `Makefile`        | C, I             | 2027-01-01, aa5cd2d7 |
